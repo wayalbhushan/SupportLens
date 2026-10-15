@@ -355,6 +355,19 @@ def get_results():
     }
 
 
+def extract_severity_detail(item: dict) -> str:
+    severity = item.get("pred_severity") or item.get("severity_label") or item.get("severity") or "none"
+    if severity == "none":
+        return "No acute severity override detected"
+    esc_reason = item.get("escalation_reason", "")
+    if "(" in esc_reason and esc_reason.endswith(")"):
+        return esc_reason.split("(", 1)[1][:-1].strip()
+    notes = item.get("notes", "")
+    if notes:
+        return str(notes).strip()
+    return f"Explicit {severity} trigger detected in inbound message."
+
+
 @app.post("/api/classify")
 def classify_message(req: ClassifyRequest, request: Request):
     """
@@ -387,7 +400,7 @@ def classify_message(req: ClassifyRequest, request: Request):
                 },
                 "path_b": {
                     "severity": item["pred_severity"],
-                    "reason": "Matched condition" if item["pred_severity"] != "none" else "No acute severity override detected",
+                    "reason": extract_severity_detail(item),
                 },
                 "orchestrator": {
                     "escalate": bool(item["pred_escalate"]),
@@ -429,7 +442,7 @@ def classify_message(req: ClassifyRequest, request: Request):
                 },
                 "path_b": {
                     "severity": matched_item["pred_severity"],
-                    "reason": "Matched condition" if matched_item["pred_severity"] != "none" else "No acute severity override detected",
+                    "reason": extract_severity_detail(matched_item),
                 },
                 "orchestrator": {
                     "escalate": bool(matched_item["pred_escalate"]),
@@ -487,8 +500,8 @@ def classify_message(req: ClassifyRequest, request: Request):
                 "reasoning": result.get("reasoning", "Path A reasoning"),
             },
             "path_b": {
-                "severity": result["severity"],
-                "reason": result.get("severity_reason", "Path B severity evaluation"),
+                "severity": result.get("severity_label") or result.get("severity", "none"),
+                "reason": extract_severity_detail(result),
             },
             "orchestrator": {
                 "escalate": result["escalate"],

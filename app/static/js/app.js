@@ -921,4 +921,17 @@
   loadDashboardData();
   updateCharCounter();
 
+  if (window.location.hash === "#results") {
+    switchTab("results");
+  }
+
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash === "#results") {
+      switchTab("results");
+    } else if (window.location.hash === "#demo" || !window.location.hash) {
+      switchTab("demo");
+    }
+  });
+
 })();
+

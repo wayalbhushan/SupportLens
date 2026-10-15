@@ -10,11 +10,13 @@ import ast
 import json
 import os
 import sys
+import time
+from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -37,6 +39,22 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# Security headers middleware
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; "
+        "font-src 'self'; "
+        "connect-src 'self';"
+    )
+    return response
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -44,6 +62,43 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Rate limiter for live inference: 5 requests per minute per IP
+RATE_LIMIT_MAX_REQUESTS = 5
+RATE_LIMIT_WINDOW_SECONDS = 60
+_rate_limit_records = defaultdict(list)
+
+
+def check_rate_limit(client_ip: str) -> bool:
+    """Return True if request is within rate limit, False otherwise."""
+    now = time.time()
+    cutoff = now - RATE_LIMIT_WINDOW_SECONDS
+    _rate_limit_records[client_ip] = [t for t in _rate_limit_records[client_ip] if t > cutoff]
+    if len(_rate_limit_records[client_ip]) >= RATE_LIMIT_MAX_REQUESTS:
+        return False
+    _rate_limit_records[client_ip].append(now)
+    return True
+
+
+def get_client_ip(request: Request) -> str:
+    """Extract client IP from request headers or socket."""
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "127.0.0.1"
+
+
+def get_demo_mode() -> str:
+    """
+    Return effective demo mode: 'live' only when DEMO_MODE=live and keys exist, else 'cached'.
+    Default mode is 'cached'.
+    """
+    configured_mode = os.environ.get("DEMO_MODE", "cached").strip().lower()
+    has_gemini = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
+    if configured_mode == "live" and has_gemini:
+        return "live"
+    return "cached"
+
 
 # Paths to committed evaluation data
 DATA_PROCESSED_DIR = ROOT_DIR / "data" / "processed"
@@ -129,12 +184,14 @@ class ClassifyRequest(BaseModel):
 
 @app.get("/api/health")
 def get_health():
-    """Check API keys and server operational status."""
+    """Check API keys, demo mode, and server operational status."""
+    mode = get_demo_mode()
     has_gemini = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
     has_groq = bool(os.environ.get("GROQ_API_KEYS") or os.environ.get("GROQ_API_KEY"))
     return {
         "status": "healthy",
-        "live_inference_ready": has_gemini,
+        "mode": mode,
+        "live_inference_ready": mode == "live",
         "judge_api_ready": has_groq,
         "cached_items_count": len(DATASET_CACHE),
     }
@@ -182,7 +239,7 @@ def get_results():
     headline_comparison = {
         "stratum_a": [
             {
-                "system": "Baseline 1 (Trivial Floor)",
+                "system": "Baseline 1 (Keyword)",
                 "intent_accuracy": 48.3,
                 "macro_f1": 0.466,
                 "escalation_precision": 22.5,
@@ -190,7 +247,7 @@ def get_results():
                 "escalation_f1": 0.367,
             },
             {
-                "system": "Baseline 2 (TF-IDF + LogReg)",
+                "system": "Baseline 2 (Simple)",
                 "intent_accuracy": 47.5,
                 "macro_f1": 0.433,
                 "escalation_precision": 70.6,
@@ -208,7 +265,7 @@ def get_results():
         ],
         "blended": [
             {
-                "system": "Baseline 1 (Trivial Floor)",
+                "system": "Baseline 1 (Keyword)",
                 "intent_accuracy": 58.0,
                 "macro_f1": 0.558,
                 "escalation_precision": 40.5,
@@ -216,7 +273,7 @@ def get_results():
                 "escalation_f1": 0.577,
             },
             {
-                "system": "Baseline 2 (TF-IDF + LogReg)",
+                "system": "Baseline 2 (Simple)",
                 "intent_accuracy": 52.5,
                 "macro_f1": 0.509,
                 "escalation_precision": 76.8,
@@ -299,15 +356,20 @@ def get_results():
 
 
 @app.post("/api/classify")
-def classify_message(req: ClassifyRequest):
+def classify_message(req: ClassifyRequest, request: Request):
     """
     Run message classification. Supports:
     1. Forced or matched cached example replay (guaranteed zero API keys).
-    2. Live inference via SupportLensOrchestrator when GEMINI_API_KEY is configured.
+    2. Live inference via SupportLensOrchestrator when DEMO_MODE=live and GEMINI_API_KEY is configured.
     """
     text = req.text.strip()
     if not text:
         raise HTTPException(status_code=400, detail="Text input cannot be empty.")
+    if len(text) > 1000:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Input text exceeds maximum length of 1000 characters.",
+        )
 
     # 1. Check if user selected a pre-cached example
     if req.force_cached_id:
@@ -345,12 +407,15 @@ def classify_message(req: ClassifyRequest):
             }
 
     # 2. Check if text matches any golden item exactly
-    matched_item = next((d for d in DATASET_CACHE if d.get("text_clean", "").strip() == text), None)
+    matched_item = next(
+        (d for d in DATASET_CACHE if d.get("text_clean", "").strip().lower() == text.lower()),
+        None
+    )
 
-    has_gemini = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
+    mode = get_demo_mode()
 
-    # If no API key is available, check if we can fall back to the matched golden item
-    if not has_gemini:
+    # When in cached mode, never call an LLM
+    if mode == "cached":
         if matched_item:
             return {
                 "execution_mode": "cached_replay",
@@ -378,19 +443,32 @@ def classify_message(req: ClassifyRequest):
                 },
             }
 
-        # Otherwise raise clean 422 with pre-cached fallback options
+        # Return clean 422 with pre-cached fallback options
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             content={
-                "error": "api_key_missing",
-                "message": "Live inference requires GEMINI_API_KEY in environment or .env file.",
+                "error": "cached_mode_only",
+                "message": "Demo is running in cached mode. Unseen messages require DEMO_MODE=live and GEMINI_API_KEY.",
+                "mode": "cached",
                 "fallback_available": True,
                 "suggestion": "Please select one of the pre-cached examples above to test the visual pipeline with zero API keys.",
                 "curated_examples": CURATED_EXAMPLES,
             }
         )
 
-    # 3. Execute live inference via actual SupportLensOrchestrator
+    # 3. Live mode: enforce per-IP rate limit (5 requests per minute)
+    client_ip = get_client_ip(request)
+    if not check_rate_limit(client_ip):
+        return JSONResponse(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            content={
+                "error": "rate_limit_exceeded",
+                "message": "Rate limit exceeded. Live inference is capped at 5 requests per minute per IP.",
+            },
+            headers={"Retry-After": "60"},
+        )
+
+    # 4. Execute live inference via SupportLensOrchestrator
     try:
         orchestrator = SupportLensOrchestrator()
         result = orchestrator.process_message(text)
@@ -454,3 +532,9 @@ def serve_index():
     if index_file.exists():
         return FileResponse(index_file)
     return {"message": "SupportLens Demo API running. Frontend index.html not yet placed."}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=False)

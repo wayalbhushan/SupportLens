@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SupportLens: AI Customer Support Routing and Grounded Evaluation Demo</title>
-  <meta name="description" content="SupportLens decoupled dual-path inbound classification, severity override, grounded response drafting, and LLM-as-a-judge evaluation benchmark for Verizon FiOS support.">
-  <meta property="og:title" content="SupportLens: AI Support Routing and Evaluation Demo">
+  <title>SupportLens: AI Support Triage for Verizon FiOS</title>
+  <meta name="description" content="SupportLens decoupled dual-path customer care routing, severity override detection, and evaluation dashboard for Verizon FiOS inbound support.">
+  <meta property="og:title" content="SupportLens: AI Support Triage for Verizon FiOS">
   <meta property="og:description" content="Decoupled dual-path customer care agent and benchmark dashboard for telecom inbound support.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563EB'><path d='M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V18a1 1 0 0 1-2 0v-1.07A7 7 0 0 1 5.07 11H4a1 1 0 0 1 0-2h1.07A7 7 0 0 1 11 5.07V4a1 1 0 0 1 2 0v1.07A7 7 0 0 1 18.93 11H20a1 1 0 0 1 0 2h-1.07A7 7 0 0 1 13 16.93z'/></svg>">
@@ -25,12 +25,12 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1 class="brand-title">SupportLens</h1>
-          <span class="brand-subtitle">Verizon FiOS Customer Care Agent</span>
+          <span class="brand-title">SupportLens</span>
+          <span class="brand-subtitle">AI support triage for Verizon FiOS</span>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
+      <!-- Navigation Tabs (Center, Underline Style) -->
       <nav class="nav-tabs" role="tablist" aria-label="Main Navigation">
         <button id="tab-btn-demo" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-demo" tabindex="0">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -48,12 +48,17 @@
         </button>
       </nav>
 
-      <!-- Utility actions: Health Badge & Theme Toggle -->
+      <!-- Utility Actions (Right): Mode Pill, GitHub Icon, Theme Toggle -->
       <div class="header-actions">
-        <div id="backend-status-pill" class="status-pill checking" title="Checking inference backend status">
+        <div id="backend-status-pill" class="mode-pill neutral" title="This public demo replays saved results. Live model calls are turned off.">
           <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-text">Connecting...</span>
+          <span class="status-text">Cached demo</span>
         </div>
+        <a href="https://github.com/wayalbhushan/SupportLens" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="SupportLens GitHub Repository">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+          </svg>
+        </a>
         <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle light and dark mode" type="button">
           <svg class="theme-icon light-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="5"></circle>
@@ -83,24 +88,23 @@
     <section id="panel-demo" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-demo">
       <div class="panel-container">
         
-        <!-- Input & Controls Card -->
+        <!-- Input Card -->
         <div class="card demo-input-card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Inbound Customer Message</h2>
-              <p class="card-description">Type or paste an inbound customer tweet, or select a pre-evaluated benchmark item below.</p>
+              <h2 class="card-title">Customer message</h2>
+              <p class="card-help">Type or paste an inbound customer tweet, or select a pre-evaluated benchmark example.</p>
             </div>
-            <div id="execution-mode-badge" class="mode-badge ready" style="display: none;">
-              <span class="badge-icon-wrap" aria-hidden="true"></span>
-              <span class="badge-label">Cached mode</span>
+            <div id="execution-mode-badge" class="mode-badge neutral" style="display: none;">
+              <span class="badge-label">Cached demo</span>
             </div>
           </div>
 
-          <!-- Pre-Selected Example Chips -->
+          <!-- Example Chips with Plain Label + Outcome Chip -->
           <div class="example-chips-container">
-            <span class="chips-label">Pre-selected Golden Examples:</span>
+            <span class="field-label">Pre-selected benchmark examples:</span>
             <div id="example-chips" class="chips-grid">
-              <!-- Loaded via JavaScript -->
+              <!-- Rendered via JavaScript -->
             </div>
           </div>
 
@@ -119,24 +123,24 @@
             </div>
           </div>
 
-          <!-- Notice banner if keys are missing or cached mode -->
-          <div id="keys-notice-banner" class="notice-banner info" style="display: none;">
-            <div class="notice-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <!-- Info Box Text -->
+          <div id="keys-notice-banner" class="info-box">
+            <div class="info-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="12" y1="16" x2="12" y2="12"></line>
                 <line x1="12" y1="8" x2="12.01" y2="8"></line>
               </svg>
             </div>
-            <div class="notice-body">
-              <strong>Running in Cached Mode:</strong> Live inference requires <code>DEMO_MODE=live</code> and <code>GEMINI_API_KEY</code>. You can test the visual pipeline immediately using the pre-selected golden examples above.
+            <div class="info-text">
+              Live model calls are off in this public demo. Choose an example to watch the pipeline run on saved results from the evaluation set.
             </div>
           </div>
 
           <div class="input-actions">
             <button id="clear-btn" class="btn btn-secondary" type="button">Clear</button>
             <button id="classify-btn" class="btn btn-primary" type="button">
-              <span class="btn-text">Run Decoupled Pipeline</span>
+              <span class="btn-text">Analyze message</span>
               <span class="btn-spinner" style="display: none;" aria-hidden="true"></span>
             </button>
           </div>
@@ -145,126 +149,203 @@
         <!-- Visual Pipeline Results -->
         <div id="pipeline-container" class="pipeline-container" style="display: none;" aria-live="polite">
           
-          <div class="pipeline-header">
-            <h3 class="pipeline-title">Decoupled Dual-Path Orchestration Pipeline</h3>
-            <div id="pipeline-source-tag" class="pipeline-source-tag">
-              <!-- Rendered via JS -->
+          <!-- 1. Result Banner (Shown FIRST after a run, full width, tinted by outcome) -->
+          <div id="result-banner" class="result-banner outcome-ok">
+            <div class="banner-top-row">
+              <div id="banner-outcome-chip" class="large-outcome-chip ok">
+                <span class="outcome-icon" aria-hidden="true"></span>
+                <span class="outcome-label">Handle automatically</span>
+              </div>
+              <p id="banner-reason" class="banner-reason-text">-</p>
+            </div>
+            <div class="banner-meta-chips">
+              <span id="banner-intent-chip" class="pill pill-intent">Intent: -</span>
+              <span id="banner-risk-chip" class="pill pill-neutral">No urgent risk found</span>
+              <span id="pipeline-source-tag" class="pill pill-neutral">Cached replay</span>
             </div>
           </div>
 
-          <!-- Stage 1 & 2: Decoupled Parallel Processing -->
-          <div class="pipeline-flow-grid">
+          <!-- 2. Progress Stepper (4 steps with a check as each completes) -->
+          <div id="stepper-container" class="stepper-container" aria-label="Pipeline progress stepper">
+            <div class="stepper-track">
+              <div id="stepper-step-1" class="step-item complete">
+                <div class="step-circle" aria-hidden="true">
+                  <span class="step-index">1</span>
+                  <svg class="step-check-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <span class="step-text">Understand</span>
+              </div>
+              <div class="step-line" aria-hidden="true"></div>
+              <div id="stepper-step-2" class="step-item complete">
+                <div class="step-circle" aria-hidden="true">
+                  <span class="step-index">2</span>
+                  <svg class="step-check-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <span class="step-text">Risk check</span>
+              </div>
+              <div class="step-line" aria-hidden="true"></div>
+              <div id="stepper-step-3" class="step-item complete">
+                <div class="step-circle" aria-hidden="true">
+                  <span class="step-index">3</span>
+                  <svg class="step-check-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <span class="step-text">Routing</span>
+              </div>
+              <div class="step-line" aria-hidden="true"></div>
+              <div id="stepper-step-4" class="step-item complete">
+                <div class="step-circle" aria-hidden="true">
+                  <span class="step-index">4</span>
+                  <svg class="step-check-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <span class="step-text">Reply</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Detail Cards (Three columns at 1100px+, one column below) -->
+          <div class="detail-cards-grid">
             
-            <div class="parallel-paths">
-              
-              <!-- Path A Card -->
-              <div class="pipeline-step-card path-a">
-                <div class="step-card-header">
-                  <div class="step-indicator">
-                    <span class="step-num">Path A</span>
-                    <h4 class="step-name">Intent Classifier</h4>
+            <!-- Card 1: Understand the message -->
+            <div class="card detail-step-card">
+              <div class="step-card-header">
+                <div class="step-meta">
+                  <span class="step-number-badge">1</span>
+                  <div>
+                    <h3 class="step-card-title">Understand the message</h3>
+                    <p class="step-card-subtitle">Intent classifier (Path A)</p>
                   </div>
-                  <span id="stage-badge-a" class="stage-status-badge complete">Complete</span>
                 </div>
-                <div class="step-card-body">
-                  <div class="output-field">
-                    <span class="field-label">Predicted Intent:</span>
-                    <span id="path-a-intent" class="intent-pill">-</span>
-                  </div>
-                  <div class="output-field">
-                    <span class="field-label">Reasoning:</span>
-                    <p id="path-a-reason" class="reason-text">-</p>
-                  </div>
-                  <div class="output-field">
-                    <span class="field-label">Default Policy:</span>
-                    <span id="path-a-policy" class="policy-note">Routes to Escalate=True for billing, account, and appointment.</span>
-                  </div>
+                <span id="stage-badge-a" class="status-chip ok">Complete</span>
+              </div>
+              <div class="step-card-body">
+                <div class="field-row">
+                  <span class="field-label">Predicted Intent</span>
+                  <div class="field-value"><span id="path-a-intent" class="pill pill-intent">-</span></div>
+                </div>
+                <div class="field-row">
+                  <span class="field-label">Reasoning</span>
+                  <p id="path-a-reason" class="field-value-text">-</p>
+                </div>
+                <div class="field-row">
+                  <span class="field-label">Default Intent Policy</span>
+                  <p id="path-a-policy" class="field-value-text">Billing, account access, and appointments route to human escalation by policy.</p>
                 </div>
               </div>
-
-              <!-- Path B Card -->
-              <div class="pipeline-step-card path-b">
-                <div class="step-card-header">
-                  <div class="step-indicator">
-                    <span class="step-num">Path B</span>
-                    <h4 class="step-name">Severity Extractor</h4>
-                  </div>
-                  <span id="stage-badge-b" class="stage-status-badge complete">Complete</span>
-                </div>
-                <div class="step-card-body">
-                  <div class="output-field">
-                    <span class="field-label">Severity Override:</span>
-                    <span id="path-b-severity" class="severity-pill none">-</span>
-                  </div>
-                  <div class="output-field">
-                    <span class="field-label">Extraction Detail:</span>
-                    <p id="path-b-reason" class="reason-text">-</p>
-                  </div>
-                  <div class="output-field">
-                    <span class="field-label">Zero-Gated Rule:</span>
-                    <span class="policy-note">Acute hazard, medical, or regulatory mention triggers unconditional escalation.</span>
-                  </div>
-                </div>
-              </div>
-
             </div>
 
-            <!-- Stage 3: Orchestrator Routing Decision -->
-            <div class="pipeline-step-card orchestrator">
+            <!-- Card 2: Check for urgent risk -->
+            <div class="card detail-step-card">
               <div class="step-card-header">
-                <div class="step-indicator">
-                  <span class="step-num">Stage 3</span>
-                  <h4 class="step-name">Orchestrator Routing Decision</h4>
-                </div>
-                <span class="stage-status-badge complete">Evaluated</span>
-              </div>
-              <div class="step-card-body orchestrator-body">
-                <div class="decision-display">
-                  <div class="decision-label-text">Final Human Escalation:</div>
-                  <div id="escalate-decision-badge" class="decision-badge auto-handle">
-                    <span class="decision-icon" aria-hidden="true"></span>
-                    <span class="decision-text">AUTO-HANDLE</span>
+                <div class="step-meta">
+                  <span class="step-number-badge">2</span>
+                  <div>
+                    <h3 class="step-card-title">Check for urgent risk</h3>
+                    <p class="step-card-subtitle">Severity extractor (Path B), runs on every message</p>
                   </div>
                 </div>
-                <div class="output-field">
-                  <span class="field-label">Routing Justification:</span>
-                  <p id="escalate-reason" class="decision-reason-text">-</p>
+                <span id="stage-badge-b" class="status-chip ok">Complete</span>
+              </div>
+              <div class="step-card-body">
+                <div class="field-row">
+                  <span class="field-label">Severity Override</span>
+                  <div class="field-value"><span id="path-b-severity" class="pill pill-neutral">none</span></div>
                 </div>
-                <div class="output-field logic-formula">
-                  <code>escalate = (severity != none) OR DEFAULT_MAPPING[intent]</code>
+                <div id="path-b-reason-row" class="field-row" style="display: none;">
+                  <span class="field-label">Extraction Detail</span>
+                  <p id="path-b-reason" class="field-value-text">-</p>
+                </div>
+                <div class="field-row">
+                  <span class="field-label">Safety Policy</span>
+                  <p id="path-b-policy" class="field-value-text">Acute hazard, medical dependency, or regulatory mention triggers unconditional human escalation.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Decide routing -->
+            <div class="card detail-step-card">
+              <div class="step-card-header">
+                <div class="step-meta">
+                  <span class="step-number-badge">3</span>
+                  <div>
+                    <h3 class="step-card-title">Decide routing</h3>
+                    <p class="step-card-subtitle">Orchestrator</p>
+                  </div>
+                </div>
+                <span id="stage-badge-orch" class="status-chip ok">Evaluated</span>
+              </div>
+              <div class="step-card-body">
+                <div class="field-row">
+                  <span class="field-label">Final Human Escalation</span>
+                  <div class="field-value">
+                    <span id="escalate-decision-badge" class="pill pill-ok">
+                      <span class="pill-dot" aria-hidden="true"></span>
+                      <span class="decision-text">AUTO-HANDLE</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <span class="field-label">Routing Justification</span>
+                  <p id="escalate-reason" class="field-value-text">-</p>
+                </div>
+                
+                <!-- Collapsible: How this decision is made -->
+                <div class="collapsible-section">
+                  <button id="formula-collapse-btn" class="collapse-toggle" type="button" aria-expanded="false" aria-controls="decision-formula-body">
+                    <span>How this decision is made</span>
+                    <svg class="chevron-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  <div id="decision-formula-body" class="collapse-content" style="display: none;">
+                    <pre class="code-block"><code>final_escalate = (pred_severity != "none") or DEFAULT_ESCALATE[pred_intent]</code></pre>
+                  </div>
                 </div>
               </div>
             </div>
 
           </div>
 
-          <!-- Stage 4: Grounded Response Drafting -->
+          <!-- 4. Step 4 "Draft a reply" Card (Full width, styled like a social reply) -->
           <div class="card reply-draft-card">
-            <div class="card-header">
-              <div class="step-indicator">
-                <span class="step-num">Stage 4</span>
-                <h4 class="step-name">Grounded Response Drafting</h4>
+            <div class="social-reply-header">
+              <div class="author-wrap">
+                <div class="author-avatar" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </div>
+                <div>
+                  <span class="author-name">Support agent draft</span>
+                  <span class="author-handle">@VerizonSupport draft</span>
+                </div>
               </div>
               <div class="reply-meta-chips">
-                <span id="reply-word-count" class="meta-chip">0 words</span>
-                <span id="reply-sim-tag" class="meta-chip">Sim: 0.00</span>
+                <span id="reply-word-count" class="pill pill-neutral">0 words</span>
+                <span id="reply-sim-tag" class="pill pill-neutral" title="Cosine similarity against historical brand responses in vector retrieval index.">Sim: 0.00</span>
               </div>
             </div>
 
-            <div class="reply-body">
-              <p id="reply-draft-text" class="draft-text">-</p>
+            <div class="social-reply-body">
+              <p id="reply-draft-text" class="reply-draft-text">-</p>
             </div>
 
-            <!-- Retrieved Context Accordion -->
-            <div class="retrieval-accordion">
-              <div class="accordion-header" id="evidence-header">
-                <span class="accordion-title">Retrieved Historical Brand Evidence</span>
-                <span id="evidence-count-badge" class="evidence-badge">0 items</span>
-              </div>
-              <div id="evidence-list" class="evidence-list">
-                <!-- Evidence snippets populated via JS -->
+            <!-- Collapsible: Historical replies used -->
+            <div class="collapsible-section evidence-collapsible">
+              <button id="evidence-collapse-btn" class="collapse-toggle" type="button" aria-expanded="false" aria-controls="evidence-list">
+                <div class="toggle-title-group">
+                  <span>Historical replies used</span>
+                  <span id="evidence-count-badge" class="pill pill-neutral">0 items</span>
+                </div>
+                <svg class="chevron-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div id="evidence-list" class="collapse-content" style="display: none;">
+                <!-- Populated via JS -->
               </div>
             </div>
+
           </div>
 
         </div>
@@ -279,20 +360,19 @@
     <section id="panel-results" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-results">
       <div class="panel-container">
         
-        <!-- Section Header -->
+        <!-- Dashboard Header -->
         <div class="dashboard-header">
           <div>
-            <h2 class="dashboard-title">SupportLens Benchmark Results</h2>
-            <p class="dashboard-description">Comparative evaluation across 200 frozen golden items (<code>golden_labeled.csv</code>).</p>
+            <h2 class="page-title">SupportLens Benchmark Results</h2>
+            <p class="dashboard-subtitle">Comparative evaluation across 200 frozen golden items (<code>golden_labeled.csv</code>).</p>
           </div>
-          <div class="dashboard-stratum-toggle">
-            <span class="toggle-label">Evaluation Slice:</span>
+          <div class="slice-toggle-group">
             <button id="slice-stratum-a" class="slice-btn active" type="button">Stratum A (Natural, n=120)</button>
             <button id="slice-blended" class="slice-btn" type="button">Blended Set (A+B, N=200)</button>
           </div>
         </div>
 
-        <!-- Limitations Note (Links to REPORT.md) -->
+        <!-- Dashboard Limitations Card (links to Section 4 of REPORT.md) -->
         <div class="card limitations-card">
           <div class="limitations-header">
             <svg class="limitations-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -300,108 +380,136 @@
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            <h3 class="limitations-title">Evaluation Scope and Known Limitations</h3>
+            <h3 class="card-title">Evaluation Scope and Known Limitations</h3>
           </div>
           <p class="limitations-text">
-            Metrics reflect 200 frozen wireline/FiOS customer tweets. Offline weak-label validation overstates capability, high precision masks 70.4% recall, and retrieval similarity plateaus across tiers. Review the detailed audit in the <a href="REPORT.md#4-what-is-misleading-about-my-headline-numbers" class="report-link">What is misleading about my headline numbers</a> section of REPORT.md.
+            Metrics reflect 200 frozen wireline/FiOS customer tweets. Offline weak-label validation overstates capability, high precision masks 70.4% recall, and retrieval similarity plateaus across tiers. Review the detailed audit in the <a href="REPORT.md#4-what-is-misleading-about-my-headline-numbers" class="report-link" target="_blank">What is misleading about my headline numbers</a> section of REPORT.md.
           </p>
         </div>
 
-        <!-- Headline Benchmark Cards (Baseline 1 vs 2 vs Agent) -->
+        <!-- Metric Cards: White, Large Number (28/600), Comparison Bars, Delta Chips -->
         <div class="headline-cards-grid">
           
-          <div class="metric-card">
-            <span class="metric-card-label">Intent Classification Accuracy</span>
-            <div class="metric-comparison-list">
-              <div class="comp-row">
-                <span class="comp-name">Baseline 1 (Keyword)</span>
-                <span id="acc-b1" class="comp-val">48.3%</span>
+          <!-- Metric 1: Intent Accuracy -->
+          <div class="card metric-card">
+            <span class="field-label">Intent Accuracy</span>
+            <div id="acc-agent-large" class="metric-large-num">77.5%</div>
+            
+            <div class="comparison-bars-container">
+              <div class="comp-bar-row">
+                <span class="comp-bar-label">Baseline 1 (Keyword)</span>
+                <div class="comp-bar-track"><div id="acc-b1-bar" class="comp-bar-fill baseline" style="width: 48.3%;"></div></div>
+                <span id="acc-b1" class="comp-bar-val">48.3%</span>
               </div>
-              <div class="comp-row">
-                <span class="comp-name">Baseline 2 (Simple)</span>
-                <span id="acc-b2" class="comp-val">47.5%</span>
+              <div class="comp-bar-row">
+                <span class="comp-bar-label">Baseline 2 (Simple)</span>
+                <div class="comp-bar-track"><div id="acc-b2-bar" class="comp-bar-fill baseline" style="width: 47.5%;"></div></div>
+                <span id="acc-b2" class="comp-bar-val">47.5%</span>
               </div>
-              <div class="comp-row highlight">
-                <span class="comp-name">SupportLens Agent</span>
-                <span id="acc-agent" class="comp-val bold">77.5%</span>
+              <div class="comp-bar-row highlight">
+                <span class="comp-bar-label">SupportLens Agent</span>
+                <div class="comp-bar-track"><div id="acc-agent-bar" class="comp-bar-fill agent" style="width: 77.5%;"></div></div>
+                <span id="acc-agent" class="comp-bar-val">77.5%</span>
               </div>
             </div>
-            <div id="acc-deltas" class="metric-card-footer">
-              <span class="tag-success">+30.0 pts vs Baseline 2 | +29.2 pts vs Baseline 1</span>
+
+            <div id="acc-deltas" class="metric-delta-row">
+              <span class="pill pill-ok">+30.0 pts vs Baseline 2 | +29.2 pts vs Baseline 1</span>
             </div>
           </div>
 
-          <div class="metric-card">
-            <span class="metric-card-label">Intent Macro-F1</span>
-            <div class="metric-comparison-list">
-              <div class="comp-row">
-                <span class="comp-name">Baseline 1 (Keyword)</span>
-                <span id="f1-b1" class="comp-val">0.466</span>
+          <!-- Metric 2: Intent Macro-F1 -->
+          <div class="card metric-card">
+            <span class="field-label">Intent Macro-F1</span>
+            <div id="f1-agent-large" class="metric-large-num">0.710</div>
+            
+            <div class="comparison-bars-container">
+              <div class="comp-bar-row">
+                <span class="comp-bar-label">Baseline 1 (Keyword)</span>
+                <div class="comp-bar-track"><div id="f1-b1-bar" class="comp-bar-fill baseline" style="width: 46.6%;"></div></div>
+                <span id="f1-b1" class="comp-bar-val">0.466</span>
               </div>
-              <div class="comp-row">
-                <span class="comp-name">Baseline 2 (Simple)</span>
-                <span id="f1-b2" class="comp-val">0.433</span>
+              <div class="comp-bar-row">
+                <span class="comp-bar-label">Baseline 2 (Simple)</span>
+                <div class="comp-bar-track"><div id="f1-b2-bar" class="comp-bar-fill baseline" style="width: 43.3%;"></div></div>
+                <span id="f1-b2" class="comp-bar-val">0.433</span>
               </div>
-              <div class="comp-row highlight">
-                <span class="comp-name">SupportLens Agent</span>
-                <span id="f1-agent" class="comp-val bold">0.710</span>
+              <div class="comp-bar-row highlight">
+                <span class="comp-bar-label">SupportLens Agent</span>
+                <div class="comp-bar-track"><div id="f1-agent-bar" class="comp-bar-fill agent" style="width: 71.0%;"></div></div>
+                <span id="f1-agent" class="comp-bar-val">0.710</span>
               </div>
             </div>
-            <div id="f1-deltas" class="metric-card-footer">
-              <span class="tag-success">+0.277 vs Baseline 2 | +0.244 vs Baseline 1</span>
+
+            <div id="f1-deltas" class="metric-delta-row">
+              <span class="pill pill-ok">+0.277 vs Baseline 2 | +0.244 vs Baseline 1</span>
             </div>
           </div>
 
-          <div class="metric-card">
-            <span class="metric-card-label">Escalation Precision</span>
-            <div class="metric-comparison-list">
-              <div class="comp-row">
-                <span class="comp-name">Baseline 1 (Keyword)</span>
-                <span id="prec-b1" class="comp-val">22.5%</span>
+          <!-- Metric 3: Escalation Precision -->
+          <div class="card metric-card">
+            <span class="field-label">Escalation Precision</span>
+            <div id="prec-agent-large" class="metric-large-num">95.0%</div>
+            
+            <div class="comparison-bars-container">
+              <div class="comp-bar-row">
+                <span class="comp-bar-label">Baseline 1 (Keyword)</span>
+                <div class="comp-bar-track"><div id="prec-b1-bar" class="comp-bar-fill baseline" style="width: 22.5%;"></div></div>
+                <span id="prec-b1" class="comp-bar-val">22.5%</span>
               </div>
-              <div class="comp-row">
-                <span class="comp-name">Baseline 2 (Simple)</span>
-                <span id="prec-b2" class="comp-val">70.6%</span>
+              <div class="comp-bar-row">
+                <span class="comp-bar-label">Baseline 2 (Simple)</span>
+                <div class="comp-bar-track"><div id="prec-b2-bar" class="comp-bar-fill baseline" style="width: 70.6%;"></div></div>
+                <span id="prec-b2" class="comp-bar-val">70.6%</span>
               </div>
-              <div class="comp-row highlight">
-                <span class="comp-name">SupportLens Agent</span>
-                <span id="prec-agent" class="comp-val bold">95.0%</span>
+              <div class="comp-bar-row highlight">
+                <span class="comp-bar-label">SupportLens Agent</span>
+                <div class="comp-bar-track"><div id="prec-agent-bar" class="comp-bar-fill agent" style="width: 95.0%;"></div></div>
+                <span id="prec-agent" class="comp-bar-val">95.0%</span>
               </div>
             </div>
-            <div id="prec-deltas" class="metric-card-footer">
-              <span class="tag-success">+24.4 pts vs Baseline 2 | +72.5 pts vs Baseline 1</span>
+
+            <div id="prec-deltas" class="metric-delta-row">
+              <span class="pill pill-ok">+24.4 pts vs Baseline 2 | +72.5 pts vs Baseline 1</span>
             </div>
           </div>
 
-          <div class="metric-card">
-            <span class="metric-card-label">Escalation Recall</span>
-            <div class="metric-comparison-list">
-              <div class="comp-row">
-                <span class="comp-name">Baseline 1 (Keyword)</span>
-                <span id="rec-b1" class="comp-val">100.0%</span>
+          <!-- Metric 4: Escalation Recall -->
+          <div class="card metric-card">
+            <span class="field-label">Escalation Recall</span>
+            <div id="rec-agent-large" class="metric-large-num">70.4%</div>
+            
+            <div class="comparison-bars-container">
+              <div class="comp-bar-row">
+                <span class="comp-bar-label">Baseline 1 (Keyword)</span>
+                <div class="comp-bar-track"><div id="rec-b1-bar" class="comp-bar-fill baseline" style="width: 100.0%;"></div></div>
+                <span id="rec-b1" class="comp-bar-val">100.0%</span>
               </div>
-              <div class="comp-row">
-                <span class="comp-name">Baseline 2 (Simple)</span>
-                <span id="rec-b2" class="comp-val">44.4%</span>
+              <div class="comp-bar-row">
+                <span class="comp-bar-label">Baseline 2 (Simple)</span>
+                <div class="comp-bar-track"><div id="rec-b2-bar" class="comp-bar-fill baseline" style="width: 44.4%;"></div></div>
+                <span id="rec-b2" class="comp-bar-val">44.4%</span>
               </div>
-              <div class="comp-row highlight">
-                <span class="comp-name">SupportLens Agent</span>
-                <span id="rec-agent" class="comp-val bold">70.4%</span>
+              <div class="comp-bar-row highlight">
+                <span class="comp-bar-label">SupportLens Agent</span>
+                <div class="comp-bar-track"><div id="rec-agent-bar" class="comp-bar-fill agent" style="width: 70.4%;"></div></div>
+                <span id="rec-agent" class="comp-bar-val">70.4%</span>
               </div>
             </div>
-            <div id="rec-deltas" class="metric-card-footer">
-              <span class="tag-warning">+26.0 pts vs Baseline 2 | -29.6 pts vs Baseline 1</span>
+
+            <div id="rec-deltas" class="metric-delta-row">
+              <span class="pill pill-warn">+26.0 pts vs Baseline 2 | -29.6 pts vs Baseline 1</span>
             </div>
           </div>
 
         </div>
 
-        <!-- Visual Cost-Asymmetry Chart (Precision vs Recall Tradeoff) -->
+        <!-- Precision vs Recall Chart Card -->
         <div class="card chart-card">
           <div class="card-header">
             <div>
               <h3 class="card-title">Cost Asymmetry: Escalation Precision vs. Recall</h3>
-              <p class="card-description">Visualizing why the agent is "safe in the wrong direction": high precision (95.0%) prevents queue flooding, but recall (70.4%) allows 8 actionable tickets to slip into auto-handling.</p>
+              <p class="card-help">Visualizing why the agent is safe in the wrong direction: high precision (95.0%) prevents queue flooding, but recall (70.4%) allows 8 actionable tickets to slip into auto-handling.</p>
             </div>
           </div>
           
@@ -433,17 +541,17 @@
           </div>
         </div>
 
-        <!-- LLM Judge Quality Scores (3 Cards) -->
-        <div class="judge-cards-section">
-          <h3 class="section-title">LLM-as-Judge Reply Quality Benchmarks (N=176 Valid Non-Other Items)</h3>
+        <!-- Judge Quality Cards (3 Cards) -->
+        <div class="judge-section">
+          <h3 class="card-title">LLM-as-Judge Reply Quality Benchmarks (N=176 Valid Non-Other Items)</h3>
           
           <div class="judge-cards-grid">
             
             <!-- Groundedness -->
-            <div class="judge-card">
+            <div class="card judge-card">
               <div class="judge-card-header">
                 <span class="judge-dim-name">Groundedness</span>
-                <span class="judge-kappa-pill fair">Kappa 0.252 (Fair)</span>
+                <span class="status-chip neutral">Kappa 0.252 (Fair)</span>
               </div>
               <div class="judge-mean-wrap">
                 <span class="judge-mean-num">2.82</span>
@@ -459,10 +567,10 @@
             </div>
 
             <!-- Actionability -->
-            <div class="judge-card">
+            <div class="card judge-card">
               <div class="judge-card-header">
                 <span class="judge-dim-name">Actionability</span>
-                <span class="judge-kappa-pill substantial">Kappa 0.637 (Substantial)</span>
+                <span class="status-chip ok">Kappa 0.637 (Substantial)</span>
               </div>
               <div class="judge-mean-wrap">
                 <span class="judge-mean-num">2.93</span>
@@ -478,16 +586,16 @@
             </div>
 
             <!-- Brand Appropriateness -->
-            <div class="judge-card">
+            <div class="card judge-card">
               <div class="judge-card-header">
                 <span class="judge-dim-name">Brand Appropriateness</span>
-                <span class="judge-kappa-pill fair">Kappa 0.273 (Fair)</span>
+                <span class="status-chip neutral">Kappa 0.273 (Fair)</span>
               </div>
               <div class="judge-mean-wrap">
                 <span class="judge-mean-num">2.44</span>
                 <span class="judge-scale-label">/ 4.00</span>
               </div>
-              <div class="judge-meta-line">39.8% scored 3 or higher | 59.1% Score 2 (Verbosity)</div>
+              <div class="judge-meta-line">39.8% scored 3 or higher | 59.1% Score 2</div>
               <div class="score-dist-bars">
                 <div class="dist-bar-item"><span class="dist-lbl">1</span><div class="dist-bar"><div class="dist-fill" style="width: 1.1%;"></div></div><span class="dist-cnt">2</span></div>
                 <div class="dist-bar-item"><span class="dist-lbl">2</span><div class="dist-bar"><div class="dist-fill" style="width: 59.1%;"></div></div><span class="dist-cnt">104</span></div>
@@ -504,14 +612,14 @@
           <div class="card-header">
             <div>
               <h3 class="card-title">Golden Set Evaluation Explorer</h3>
-              <p class="card-description">Inspect all 200 ground-truth labeled customer tweets, model predictions, routing decisions, and judge scoring.</p>
+              <p class="card-help">Inspect all 200 ground-truth labeled customer tweets, model predictions, routing decisions, and judge scoring.</p>
             </div>
           </div>
 
-          <!-- Filter Toolbar -->
+          <!-- Filter Toolbar Card -->
           <div class="filter-toolbar">
             <div class="filter-group">
-              <label for="filter-intent" class="filter-label">Intent:</label>
+              <label for="filter-intent" class="filter-label">Intent</label>
               <select id="filter-intent" class="filter-select">
                 <option value="all">All Intents (8 classes)</option>
                 <option value="account_access">account_access</option>
@@ -526,7 +634,7 @@
             </div>
 
             <div class="filter-group">
-              <label for="filter-escalate" class="filter-label">Escalation:</label>
+              <label for="filter-escalate" class="filter-label">Escalation</label>
               <select id="filter-escalate" class="filter-select">
                 <option value="all">All Decisions</option>
                 <option value="true">Escalated (True)</option>
@@ -535,7 +643,7 @@
             </div>
 
             <div class="filter-group">
-              <label for="filter-correct" class="filter-label">Accuracy:</label>
+              <label for="filter-correct" class="filter-label">Accuracy</label>
               <select id="filter-correct" class="filter-select">
                 <option value="all">All Results</option>
                 <option value="correct">Correct Intent Match</option>
@@ -544,7 +652,7 @@
             </div>
 
             <div class="filter-group search-group">
-              <label for="search-input" class="filter-label">Search:</label>
+              <label for="search-input" class="filter-label">Search</label>
               <input id="search-input" class="search-input" type="text" placeholder="Filter text or tweet ID...">
             </div>
           </div>
@@ -606,8 +714,8 @@
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
-          <span id="modal-stratum-badge" class="stratum-badge">Stratum A</span>
-          <h3 id="modal-title" class="modal-title">Item Inspection: Tweet 000000</h3>
+          <span id="modal-stratum-badge" class="pill pill-neutral">Stratum A</span>
+          <h3 id="modal-title" class="card-title">Item Inspection: Tweet 000000</h3>
         </div>
         <button id="modal-close-btn" class="modal-close-btn" aria-label="Close modal" type="button">&times;</button>
       </div>
@@ -616,37 +724,37 @@
         
         <!-- Customer Message -->
         <div class="modal-section">
-          <h4 class="modal-subheading">Inbound Customer Message</h4>
+          <span class="field-label">Inbound Customer Message</span>
           <div id="modal-customer-text" class="quote-box"></div>
         </div>
 
         <!-- Classification & Severity Comparison -->
         <div class="modal-grid-2">
           <div class="modal-section">
-            <h4 class="modal-subheading">Intent Classification</h4>
+            <span class="field-label">Intent Classification</span>
             <div class="comparison-pill-wrap">
               <div class="pill-item">
-                <span class="pill-label">Predicted:</span>
-                <span id="modal-pred-intent" class="intent-pill">-</span>
+                <span class="sub-label">Predicted:</span>
+                <span id="modal-pred-intent" class="pill pill-intent">-</span>
               </div>
               <div class="pill-item">
-                <span class="pill-label">Golden Ground Truth:</span>
-                <span id="modal-true-intent" class="intent-pill golden">-</span>
+                <span class="sub-label">Golden Ground Truth:</span>
+                <span id="modal-true-intent" class="pill pill-neutral">-</span>
               </div>
             </div>
             <p id="modal-intent-reason" class="modal-meta-text"></p>
           </div>
 
           <div class="modal-section">
-            <h4 class="modal-subheading">Severity Override & Routing</h4>
+            <span class="field-label">Severity Override and Routing</span>
             <div class="comparison-pill-wrap">
               <div class="pill-item">
-                <span class="pill-label">Severity:</span>
-                <span id="modal-severity-pill" class="severity-pill none">-</span>
+                <span class="sub-label">Severity:</span>
+                <span id="modal-severity-pill" class="pill pill-neutral">none</span>
               </div>
               <div class="pill-item">
-                <span class="pill-label">Decision:</span>
-                <span id="modal-escalate-pill" class="decision-badge auto-handle">AUTO-HANDLE</span>
+                <span class="sub-label">Decision:</span>
+                <span id="modal-escalate-pill" class="pill pill-ok">AUTO-HANDLE</span>
               </div>
             </div>
             <p id="modal-escalate-reason" class="modal-meta-text"></p>
@@ -655,38 +763,38 @@
 
         <!-- Grounded Reply Draft -->
         <div class="modal-section">
-          <h4 class="modal-subheading">Generated Reply Draft</h4>
+          <span class="field-label">Generated Reply Draft</span>
           <div id="modal-reply-draft" class="reply-box"></div>
         </div>
 
         <!-- Retrieved Historical Brand Evidence -->
-        <div class="modal-section">
-          <h4 class="modal-subheading">Retrieved Historical Brand Evidence</h4>
+        <div id="modal-evidence-section" class="modal-section">
+          <span class="field-label">Retrieved Historical Brand Evidence</span>
           <div id="modal-evidence-box" class="evidence-box"></div>
         </div>
 
         <!-- LLM-as-Judge Evaluation Reasoning -->
-        <div class="modal-section">
-          <h4 class="modal-subheading">LLM-as-Judge Evaluation Reasoning</h4>
+        <div id="modal-judge-section" class="modal-section">
+          <span class="field-label">LLM-as-Judge Evaluation Reasoning</span>
           <div class="judge-reasoning-grid">
             <div class="judge-reason-item">
               <div class="judge-score-header">
-                <strong>Groundedness:</strong>
-                <span id="modal-score-g" class="score-pill">Score 0</span>
+                <span class="sub-label">Groundedness:</span>
+                <span id="modal-score-g" class="status-chip neutral">Score 0</span>
               </div>
               <p id="modal-reason-g" class="judge-reason-text">-</p>
             </div>
             <div class="judge-reason-item">
               <div class="judge-score-header">
-                <strong>Actionability:</strong>
-                <span id="modal-score-a" class="score-pill">Score 0</span>
+                <span class="sub-label">Actionability:</span>
+                <span id="modal-score-a" class="status-chip neutral">Score 0</span>
               </div>
               <p id="modal-reason-a" class="judge-reason-text">-</p>
             </div>
             <div class="judge-reason-item">
               <div class="judge-score-header">
-                <strong>Brand Appropriateness:</strong>
-                <span id="modal-score-b" class="score-pill">Score 0</span>
+                <span class="sub-label">Brand Appropriateness:</span>
+                <span id="modal-score-b" class="status-chip neutral">Score 0</span>
               </div>
               <p id="modal-reason-b" class="judge-reason-text">-</p>
             </div>

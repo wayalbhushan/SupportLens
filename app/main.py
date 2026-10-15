@@ -217,7 +217,7 @@ def get_examples():
                     "intent": item["pred_intent"],
                     "reasoning": item["path_a_reasoning"],
                     "severity": item["pred_severity"],
-                    "severity_reason": "Matched keyword/condition" if item["pred_severity"] != "none" else "No acute condition detected",
+                    "severity_reason": extract_severity_detail(item) if item["pred_severity"] != "none" else "No urgent risk found.",
                     "escalate": bool(item["pred_escalate"]),
                     "escalation_reason": item["escalation_reason"],
                     "reply_draft": item["reply_draft"],
@@ -350,10 +350,25 @@ def get_results():
         "complaint_no_request", "other"
     ]
 
+    limits = {
+        "precision_stratum_a": 95.0,
+        "recall_stratum_a": 70.4,
+        "precision_blended": 92.8,
+        "recall_blended": 79.0,
+        "wireless_dropped_pct": 4.8,
+        "low_similarity_pct": 87.0,
+        "low_similarity_count": 174,
+        "total_replies": 200,
+        "judge_test_set_size": 60,
+        "judge_fair_dimensions_count": 2,
+        "judge_total_dimensions": 3,
+    }
+
     return {
         "headline_comparison": headline_comparison,
         "judge_summary": judge_summary,
         "classes": classes,
+        "limits": limits,
         "items_total": len(DATASET_CACHE),
         "items": DATASET_CACHE,
     }
@@ -540,6 +555,8 @@ def classify_message(req: ClassifyRequest, request: Request):
 
 # Serve single-page frontend static files
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
+if (STATIC_DIR / "fonts").exists():
+    app.mount("/fonts", StaticFiles(directory=str(STATIC_DIR / "fonts")), name="fonts")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

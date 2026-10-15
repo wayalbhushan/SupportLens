@@ -12,15 +12,15 @@ AI customer support inbound routing and grounded response agent, built evaluatio
 
 | Phase | Focus | Status & Key Artifacts |
 | :--- | :--- | :--- |
-| **Phase 0** | Data Ingest & Cleaning | **Complete** — Cleaned TWCS corpus, reconstructed 7,626 customer threads (up to 650 tweets), filtered corporate broadcasts, selected VerizonSupport based on measured public reply-substance ratio. |
-| **Phase 1** | Intent Taxonomy & Labeling Guide | **Complete** — Derived 8-class empirical taxonomy from real reading sample; authored and versioned `LABELING_GUIDE.md` (frozen at v1.2, boundary rule 3b added in v1.3). |
-| **Phase 2** | Golden Evaluation Set | **Complete** — Curated 200 hand-labeled items across Stratum A (120 natural random) and Stratum B (80 targeted oversamples of rare intents/overrides) in `data/golden/golden_labeled.csv`. |
-| **Phase 3** | Baselines & Leakage Protection | **Complete** — Evaluated Trivial Keyword Floor vs. Weakly Supervised TF-IDF+Logistic Regression; documented weak-supervision ceiling (47.5% test vs 75% val) in `data/processed/baseline_results.md`. |
-| **Phase 4** | Decoupled Dual-Path Agent | **Complete** — Implemented Gemini 3.5 Flash pipeline: Path A (intent routing + retrieval grounding) + Path B (zero-gated severity extractor). Results and failure attribution in `data/processed/agent_results.md`. |
-| **Phase 5** | LLM-as-Judge Calibration & Full Eval | **Complete** — Calibrated Groq Qwen-2.5-32B judge against blind human ratings ($\kappa_w=0.637$ Actionability, $0.252$ Groundedness, $0.273$ Brand). Evaluated all 176 non-other golden items in `data/processed/agent_full_judge_eval.csv`. |
-| **Phase 6** | Synthesis & Technical Report | **Complete** — Comprehensive evaluation report authored in `REPORT.md`, tracking top 5 failure modes, cost-asymmetry analysis, what's misleading about headline numbers, and full 27 decisions in `DECISIONS.md`. |
-| **Phase 7** | Reproducibility Verification | **Complete** — Verified cold reproduction in clean checkout under 2 minutes with 100% cache hit determinism and zero API key requirements. |
-| **Phase 8** | Interactive Demo UI | **Complete** — Responsive single-page application (FastAPI + Vanilla JS) featuring zero-key cached golden replay and live decoupled pipeline inference. |
+| **Phase 0** | Data Ingest & Cleaning | **Complete** - Cleaned TWCS corpus, reconstructed 7,626 customer threads (up to 650 tweets), filtered corporate broadcasts, selected VerizonSupport based on measured public reply-substance ratio. |
+| **Phase 1** | Intent Taxonomy & Labeling Guide | **Complete** - Derived 8-class empirical taxonomy from real reading sample; authored and versioned `LABELING_GUIDE.md` (frozen at v1.2, boundary rule 3b added in v1.3). |
+| **Phase 2** | Golden Evaluation Set | **Complete** - Curated 200 hand-labeled items across Stratum A (120 natural random) and Stratum B (80 targeted oversamples of rare intents/overrides) in `data/golden/golden_labeled.csv`. |
+| **Phase 3** | Baselines & Leakage Protection | **Complete** - Evaluated Trivial Keyword Floor vs. Weakly Supervised TF-IDF+Logistic Regression; documented weak-supervision ceiling (47.5% test vs 75% val) in `data/processed/baseline_results.md`. |
+| **Phase 4** | Decoupled Dual-Path Agent | **Complete** - Implemented Gemini 3.5 Flash pipeline: Path A (intent routing + retrieval grounding) + Path B (zero-gated severity extractor). Results and failure attribution in `data/processed/agent_results.md`. |
+| **Phase 5** | LLM-as-Judge Calibration & Full Eval | **Complete** - Calibrated Groq Qwen-2.5-32B judge against blind human ratings ($\kappa_w=0.637$ Actionability, $0.252$ Groundedness, $0.273$ Brand). Evaluated all 176 non-other golden items in `data/processed/agent_full_judge_eval.csv`. |
+| **Phase 6** | Synthesis & Technical Report | **Complete** - Comprehensive evaluation report authored in `REPORT.md`, tracking top 5 failure modes, cost-asymmetry analysis, what's misleading about headline numbers, and full 27 decisions in `DECISIONS.md`. |
+| **Phase 7** | Reproducibility Verification | **Complete** - Verified cold reproduction in clean checkout under 2 minutes with 100% cache hit determinism and zero API key requirements. |
+| **Phase 8** | Interactive Demo UI | **Complete** - Responsive single-page application (FastAPI + Vanilla JS) featuring zero-key cached golden replay and live decoupled pipeline inference. |
 
 ---
 
@@ -101,14 +101,14 @@ Open **[http://localhost:8000](http://localhost:8000)** in your browser.
 | **Stratum A Macro-F1** | 0.466 | 0.433 | **0.710** | > 0.466 | **PASSED** |
 | **Stratum A Escalation Precision** | 0.225 | 0.706 | **0.950** | > 0.700 | **PASSED** |
 | **Stratum A Escalation Recall** | 1.000 | 0.444 | **0.704** | > 0.850 | Under (FN=8) |
-| **Full Blended Intent Accuracy** | 58.0% | 52.5% | **78.0%** | — | — |
-| **Full Blended Escalation Precision** | 0.405 | 0.768 | **0.928** | — | — |
-| **Full Blended Escalation Recall** | 1.000 | 0.531 | **0.790** | — | — |
+| **Full Blended Intent Accuracy** | 58.0% | 52.5% | **78.0%** | - | - |
+| **Full Blended Escalation Precision** | 0.405 | 0.768 | **0.928** | - | - |
+| **Full Blended Escalation Recall** | 1.000 | 0.531 | **0.790** | - | - |
 
 ### Reply-Quality Benchmarks ($N=176$ Golden Non-Other Items)
-* **Groundedness:** Mean **2.82** / 4.00 (Std 0.78, Median 3.0) — 79.5% scored $\ge 3$. Contextualized by calibration $\kappa_w = 0.252$.
-* **Actionability:** Mean **2.93** / 4.00 (Std 0.87, Median 3.0) — 69.3% scored $\ge 3$. Contextualized by calibration $\kappa_w = 0.637$.
-* **Brand Appropriateness:** Mean **2.44** / 4.00 (Std 0.61, Median 2.0) — 39.8% scored $\ge 3$ (59.1% concentrated at Score 2 due to conversational verbosity). Contextualized by calibration $\kappa_w = 0.273$.
+* **Groundedness:** Mean **2.82** / 4.00 (Std 0.78, Median 3.0) - 79.5% scored $\ge 3$. Contextualized by calibration $\kappa_w = 0.252$.
+* **Actionability:** Mean **2.93** / 4.00 (Std 0.87, Median 3.0) - 69.3% scored $\ge 3$. Contextualized by calibration $\kappa_w = 0.637$.
+* **Brand Appropriateness:** Mean **2.44** / 4.00 (Std 0.61, Median 2.0) - 39.8% scored $\ge 3$ (59.1% concentrated at Score 2 due to conversational verbosity). Contextualized by calibration $\kappa_w = 0.273$.
 
 *For deep dives into cost-asymmetry analysis, failure modes, and what is misleading about these numbers, read [REPORT.md](REPORT.md).*
 
@@ -147,37 +147,67 @@ If you wish to re-run the entire data ingestion, thread reconstruction, and live
 
 ---
 
+
+---
+
+## Deploy
+
+SupportLens includes a containerized deployment setup using Docker:
+
+### Containerized Deployment
+
+1. Build the Docker image:
+   `ash
+   docker build -t supportlens .
+   `
+
+2. Run the container:
+   `ash
+   docker run -p 8000:8000 supportlens
+   `
+   The container defaults to DEMO_MODE=cached and starts without requiring .env, external dataset downloads, or live API keys.
+
+3. To enable live Gemini inference, pass your API key and set the mode:
+   `ash
+   docker run -p 8000:8000 -e DEMO_MODE=live -e GEMINI_API_KEY=your_key_here supportlens
+   `
+
+### Live Demo URL
+
+* Live Demo URL: https://supportlens-demo.onrender.com (Placeholder)
+* Note on Free Hosts: Free hosting providers (such as Render or Hugging Face Spaces) automatically sleep containers when idle. If the app is cold, the initial page load may take 30 to 50 seconds while the container spins up.
+
 ## Repository Structure
 
 ```
 supportlens/
-├── README.md               — Project overview and turnkey reproduction guide
-├── REPORT.md               — Comprehensive Phase 6 evaluation report
-├── DECISIONS.md            — 27 chronological architectural and methodology decisions
-├── FAILURES.md             — Hypothesized vs. observed failure modes
-├── LABELING_GUIDE.md       — 8-class taxonomy and severity override rules (frozen v1.2)
-├── Makefile                — Reproduction and pipeline shortcuts
-├── requirements.txt        — Pinned Python dependencies
+├── README.md               - Project overview and turnkey reproduction guide
+├── REPORT.md               - Comprehensive Phase 6 evaluation report
+├── DECISIONS.md            - 27 chronological architectural and methodology decisions
+├── FAILURES.md             - Hypothesized vs. observed failure modes
+├── LABELING_GUIDE.md       - 8-class taxonomy and severity override rules (frozen v1.2)
+├── Makefile                - Reproduction and pipeline shortcuts
+├── requirements.txt        - Pinned Python dependencies
 ├── data/
-│   ├── raw/                — data/raw/twcs.csv (gitignored; not required for evaluation)
-│   ├── processed/          — Cleaned thread corpus, baseline & agent results
-│   ├── golden/             — 200 hand-labeled golden set + calibration samples
-│   └── cache/              — Committed llm_cache.json & judge_cache.json (Decision 8)
+│   ├── raw/                - data/raw/twcs.csv (gitignored; not required for evaluation)
+│   ├── processed/          - Cleaned thread corpus, baseline & agent results
+│   ├── golden/             - 200 hand-labeled golden set + calibration samples
+│   └── cache/              - Committed llm_cache.json & judge_cache.json (Decision 8)
 ├── rubric/
-│   └── judge_rubric.md     — 4-point pointwise rubric for Groundedness, Actionability, Brand
+│   └── judge_rubric.md     - 4-point pointwise rubric for Groundedness, Actionability, Brand
 ├── src/
-│   ├── agent_orchestrator.py — Decoupled Dual-Path orchestrator (Path A + Path B boolean OR)
-│   ├── agent_path_a.py       — Intent classifier + retrieval grounding prompt
-│   ├── agent_path_b.py       — Independent zero-gated severity override extractor
-│   ├── baseline_trivial.py   — Baseline 1: Priority keyword floor + always-escalate
-│   ├── baseline_simple.py    — Baseline 2: Weakly supervised TF-IDF + Logistic Regression
-│   ├── baseline_report.py    — Phase 3 comparative report generator
-│   ├── eval_agent.py         — Phase 4 agent evaluation on golden dataset
-│   ├── eval_agreement.py     — Phase 5 human-judge calibration & weighted kappa metrics
-│   ├── judge.py              — Groq LLM-as-judge scoring pipeline
-│   ├── llm_client.py         — Unified client with SHA256 disk caching
-│   ├── retrieval.py          — TF-IDF brand reply retriever
-│   └── run_full_judge_eval.py — Phase 5 Part D full 176-item judge benchmark
+│   ├── agent_orchestrator.py - Decoupled Dual-Path orchestrator (Path A + Path B boolean OR)
+│   ├── agent_path_a.py       - Intent classifier + retrieval grounding prompt
+│   ├── agent_path_b.py       - Independent zero-gated severity override extractor
+│   ├── baseline_trivial.py   - Baseline 1: Priority keyword floor + always-escalate
+│   ├── baseline_simple.py    - Baseline 2: Weakly supervised TF-IDF + Logistic Regression
+│   ├── baseline_report.py    - Phase 3 comparative report generator
+│   ├── eval_agent.py         - Phase 4 agent evaluation on golden dataset
+│   ├── eval_agreement.py     - Phase 5 human-judge calibration & weighted kappa metrics
+│   ├── judge.py              - Groq LLM-as-judge scoring pipeline
+│   ├── llm_client.py         - Unified client with SHA256 disk caching
+│   ├── retrieval.py          - TF-IDF brand reply retriever
+│   └── run_full_judge_eval.py - Phase 5 Part D full 176-item judge benchmark
 └── tests/
-    └── test_pipeline.py    — 47 pytest assertions verifying pipeline and dataset integrity
+    └── test_pipeline.py    - 47 pytest assertions verifying pipeline and dataset integrity
 ```

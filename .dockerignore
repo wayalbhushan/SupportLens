@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.*
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+venv/
+.venv/
+data/raw/
+data/cache/llm_cache.json
+tests/
+scratch/
+artifacts/
+*.log

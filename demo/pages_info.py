@@ -169,18 +169,16 @@ def render_try_it(examples: List[Dict[str, Any]], live_ready: bool) -> None:
                 if st.button(btn_text, type="primary", use_container_width=True):
                     st.session_state["last_input_text"] = custom_text
                     if run_mode == "live":
-                        from demo.app import load_embedder, load_orchestrator
+                        from demo.app import load_embedder
                         with st.status("Running live agent...", expanded=True) as status:
                             st.write("Loading embedding model and embedding query...")
                             embedder = load_embedder()
                             list(embedder.embed([custom_text[:500]]))
                             st.write("Running intent, severity, and reply generation...")
-                            orch = load_orchestrator()
                             st.session_state["last_result"] = run_message(
                                 custom_text,
                                 mode="live",
                                 session_state=st.session_state,
-                                orchestrator=orch,
                             )
                             status.update(label="Analysis complete", state="complete", expanded=False)
                     else:

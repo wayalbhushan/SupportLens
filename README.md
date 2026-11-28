@@ -1,213 +1,146 @@
 # SupportLens
 
-AI customer support inbound routing and grounded response agent, built evaluation-first.  
-**Take-home assignment for Hiver SDE Intern role.**  
-**GitHub Repository:** [https://github.com/wayalbhushan/SupportLens](https://github.com/wayalbhushan/SupportLens)  
+An AI customer-support triage and reply-drafting agent for `@VerizonSupport` evaluated against a hand-labeled test set, two baselines, and a human-checked judge.
 
-> *"Whether you can turn a messy real-world dataset into a working AI system and prove it works. The proof is worth more than the system."*
+[![Live Demo](https://img.shields.io/badge/demo-live-blue)](LIVE_DEMO_URL)
+[![CI](https://github.com/wayalbhushan/SupportLens/actions/workflows/ci.yml/badge.svg)](https://github.com/wayalbhushan/SupportLens/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
----
+<!-- DEMO_VIDEO: paste the GitHub video link or GIF here -->
 
-## Project Phases & Deliverable Summary
+Try it live: [LIVE_DEMO_URL](LIVE_DEMO_URL) (free hosting; first load after idle can take about a minute).
 
-| Phase | Focus | Status & Key Artifacts |
-| :--- | :--- | :--- |
-| **Phase 0** | Data Ingest & Cleaning | **Complete** - Cleaned TWCS corpus, reconstructed 7,626 customer threads (up to 650 tweets), filtered corporate broadcasts, selected VerizonSupport based on measured public reply-substance ratio. |
-| **Phase 1** | Intent Taxonomy & Labeling Guide | **Complete** - Derived 8-class empirical taxonomy from real reading sample; authored and versioned `LABELING_GUIDE.md` (frozen at v1.2, boundary rule 3b added in v1.3). |
-| **Phase 2** | Golden Evaluation Set | **Complete** - Curated 200 hand-labeled items across Stratum A (120 natural random) and Stratum B (80 targeted oversamples of rare intents/overrides) in `data/golden/golden_labeled.csv`. |
-| **Phase 3** | Baselines & Leakage Protection | **Complete** - Evaluated Trivial Keyword Floor vs. Weakly Supervised TF-IDF+Logistic Regression; documented weak-supervision ceiling (47.5% test vs 75% val) in `data/processed/baseline_results.md`. |
-| **Phase 4** | Decoupled Dual-Path Agent | **Complete** - Implemented Gemini 3.5 Flash pipeline: Path A (intent routing + retrieval grounding) + Path B (zero-gated severity extractor). Results and failure attribution in `data/processed/agent_results.md`. |
-| **Phase 5** | LLM-as-Judge Calibration & Full Eval | **Complete** - Calibrated Groq Qwen-2.5-32B judge against blind human ratings ($\kappa_w=0.637$ Actionability, $0.252$ Groundedness, $0.273$ Brand). Evaluated all 176 non-other golden items in `data/processed/agent_full_judge_eval.csv`. |
-| **Phase 6** | Synthesis & Technical Report | **Complete** - Comprehensive evaluation report authored in `REPORT.md`, tracking top 5 failure modes, cost-asymmetry analysis, what's misleading about headline numbers, and full 27 decisions in `DECISIONS.md`. |
-| **Phase 7** | Reproducibility Verification | **Complete** - Verified cold reproduction in clean checkout under 2 minutes with 100% cache hit determinism and zero API key requirements. |
-| **Phase 8** | Interactive Demo UI | **Complete** - Responsive single-page application (FastAPI + Vanilla JS) featuring zero-key cached golden replay and live decoupled pipeline inference. |
+## What it does
 
----
+- Classifies an inbound customer tweet into one of eight empirical support intents.
+- Drafts a reply grounded in top retrieved past `@VerizonSupport` replies.
+- Decides `AUTO` or `ESCALATE` with an explicit reason code, combining intent policy with an independent safety and severity check.
 
-## Reproducing Headline Results in Under 2 Minutes (Fast Cached Path)
+## Results
 
-All LLM generator completions (`data/cache/llm_cache.json`) and judge evaluations (`data/cache/judge_cache.json`) are **committed to the repository** (Decision 8). 
+<!-- RESULTS:START -->
+Measured on Stratum A (unbiased random sample, n = 120):
 
-> [!IMPORTANT]
-> **Zero API Keys & Zero Raw Data Required:**  
-> Reproducing the headline results does **NOT** require a `GEMINI_API_KEY`, **NOT** require `GROQ_API_KEYS`, and does **NOT** require downloading the 460MB raw `twcs.csv` dataset. The evaluation runs 100% locally from committed golden data and bit-for-bit cached model outputs.
+| Metric | Baseline 1 (Keyword) | Baseline 2 (TF-IDF + LogReg) | SupportLens Agent |
+| :--- | :---: | :---: | :---: |
+| Intent accuracy | 48.3% [39.6, 57.2] | 47.5% [38.8, 56.4] | **77.5%** [69.2, 84.1] |
+| Macro-F1 | 0.466 [0.351, 0.552] | 0.433 [0.33, 0.523] | **0.71** [0.568, 0.804] |
+| Escalation precision | 22.5% [15.9, 30.8] | 70.6% [46.9, 86.7] | **95.0%** [76.4, 99.1] |
+| Escalation recall | 100.0% [87.5, 100.0] | 44.4% [27.6, 62.7] | **70.4%** [51.5, 84.1] |
 
-### 1. Environment Setup
+Reply quality (n = 176 evaluated replies, 1-4 scale): Actionability **2.93** (kappa_w = 0.637), Groundedness **2.82** (kappa_w = 0.252), Brand voice **2.44** (kappa_w = 0.273).
 
-Clone the repository and install the standard dependencies:
+SupportLens beats both baselines on intent accuracy (77.5% vs 48.3% and 47.5%) and sends very few wrong tickets to humans (95.0% precision), but its biggest caveat is missing 29.6% of tweets that needed a human (70.4% recall) - see [What the headline number hides](#what-the-headline-number-hides).
+<!-- RESULTS:END -->
+
+## Architecture
+
+```mermaid
+flowchart LR
+    M[Customer message] --> R[Retrieve top 5 past replies]
+    M --> B[Independent severity check]
+    R --> A[One LLM call: intent + reply draft]
+    A --> G[Deterministic rule: severity or escalating intent]
+    B --> G
+    G --> O[AUTO or ESCALATE + reason + reply]
+```
+
+## How I know it works
+
+- **Golden set:** Hand-labeled 200-item test set split into an unbiased natural random sample (Stratum A) and a targeted oversample of rare intents and severity cases (Stratum B) in [data/golden/golden_labeled.csv](data/golden/golden_labeled.csv), governed by [LABELING_GUIDE.md](LABELING_GUIDE.md).
+- **Baselines:** Evaluated against a trivial keyword matcher and a weakly supervised TF-IDF + Logistic Regression baseline in [data/processed/baseline_results.md](data/processed/baseline_results.md) and [data/processed/agent_results.md](data/processed/agent_results.md).
+- **Judge vs human agreement:** Replies are scored against [rubric/judge_rubric.md](rubric/judge_rubric.md) by a separate model family (`qwen/qwen3.8-27b`) and checked against blind human ratings in [data/golden/calibration_agreement_results_rev1.csv](data/golden/calibration_agreement_results_rev1.csv).
+
+## What the headline number hides
+
+- **Weak-label validation mirage:** Baseline 2 scored much higher on a weak-label validation split than on the clean human-labeled golden set because weak-label validation only measures agreement with heuristics.
+- **High escalation precision masks missed escalations:** Precision is high because the agent escalates conservatively, so recall is the bottleneck where genuine customer issues slip into automated handling.
+- **Groundedness scores plateau regardless of retrieval similarity:** Most top retrieved tweets have cosine similarity below half, so groundedness reflects prompt guidelines more than historical snippet copying.
+- **Calibration agreement was measured on a stress-test sample:** Human-judge agreement was measured on a sample enriched with failure cases; only actionability reached substantial agreement while groundedness and brand voice reached fair agreement.
+- **Wireline-only scope:** Mobile and wireless messages were filtered out upstream, so none of these numbers generalize to wireless support.
+
+### Top 5 failure modes
+
+1. **Escalation sink in `other` and `complaint_no_request`:** Aggressive or colloquial billing and account messages get routed to non-escalating classes, driving most under-escalations.
+2. **Legal and regulatory recall shortfall:** Frozen headline legal recall is low, and auditing the golden set uncovered one annotator rule violation (`GS-199`) alongside rhetorical hyperbole (`GS-185`), kept transparently in [REPORT.md](REPORT.md).
+3. **Intent-routing misses driving escalation misses:** Misclassifying an escalating intent (`account_access`, `appointment_installation`) into a technical defect drops human routing.
+4. **Brand voice verbosity mismatch:** Drafted replies are formal paragraphs, while authentic `@VerizonSupport` tweets are short and conversational.
+5. **Groundedness ceiling from low-similarity retrieval:** Lexical TF-IDF retrieval often returns weak matches, capping snippet grounding.
+
+## Screenshots
+
+<img src="docs/images/try-it.png" width="800" alt="Try it page with a result card"> <!-- SCREENSHOT: Try it page with a result card -->
+Try it page with a selected example and full decision card.
+
+<img src="docs/images/explorer.png" width="800" alt="Explorer filtered to unsafe auto-handles"> <!-- SCREENSHOT: Explorer filtered to unsafe auto-handles -->
+Explorer filtered to unsafe auto-handles with side-by-side system comparison.
+
+<img src="docs/images/tradeoff.png" width="800" alt="Trade-off slider"> <!-- SCREENSHOT: Trade-off slider -->
+Trade-off slider showing auto-handle rate vs unsafe auto-handle rate on Stratum A.
+
+<img src="docs/images/results.png" width="800" alt="Results table"> <!-- SCREENSHOT: Results table -->
+Results table with confidence intervals, per-intent F1 chart, and confusion matrix.
+
+<img src="docs/images/judge.png" width="800" alt="Judge check page"> <!-- SCREENSHOT: Judge check page -->
+Judge check page comparing model scores against human ratings.
+
+## Reproduce in under 15 minutes
+
+All evaluation outputs and LLM caches are committed, so reproduction requires no API keys and no raw dataset download:
 
 ```bash
-git clone https://github.com/wayalbhushan/SupportLens.git
-cd SupportLens
-
-# Create and activate virtual environment (optional but recommended)
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-# Install requirements
 pip install -r requirements.txt
-```
-
-### 2. Run Test Suite
-
-Run the full pytest suite (47 regression and integrity tests):
-
-```bash
-pytest tests/ -v
-# or: make test
-```
-
-### 3. Reproduce All Headline Numbers
-
-Execute the reproduction pipeline via `make` or direct `python -m` module invocation:
-
-```bash
+make test
 make reproduce
+make demo
 ```
 
-*Alternatively, run each evaluation step individually:*
+## Repo map
 
-```bash
-# Phase 3 Baselines (Trivial Keyword Floor & TF-IDF + LogReg vs Golden Set)
-python -m src.baseline_report
+- `demo/`: Streamlit public demo (`app.py`, `pages_eval.py`, `pages_info.py`, `requirements.txt`)
+- `src/`: ingestion, cleaning, retrieval, dual-path agent, baselines, evaluation, and demo backend
+- `scripts/`: demo data builder (`build_demo_data.py`), embedding check (`check_embed_match.py`), README sync (`sync_readme.py`)
+- `data/demo/`: compact runtime bundle for the public app
+- `data/golden/` & `data/processed/`: frozen golden labels, predictions, and evaluation reports
+- `tests/`: unit and regression tests (`test_pipeline.py`, `test_demo_backend.py`)
 
-# Phase 4 Agent (Stratum A & Blended Intent Accuracy, Escalation Precision/Recall, Error Attribution)
-python -m src.eval_agent
+<details>
+<summary>Decision log</summary>
 
-# Phase 5 LLM Judge (Headline Reply Quality: Groundedness, Actionability, Brand Appropriateness)
-python -m src.run_full_judge_eval
-```
+All 27 chronological engineering and evaluation decisions are recorded in [DECISIONS.md](DECISIONS.md).
 
-**Expected Runtime:** ~30 to 45 seconds total wall-clock time across all three scripts.
+</details>
 
-### 4. Launch Interactive Demo UI (Phase 8)
+<details open>
+<summary>Top 5 failure modes (detail)</summary>
 
-SupportLens includes a responsive single-page application featuring an interactive pipeline visualization and results explorer:
+Full mechanisms, representative tweets, and metric reconciliations are documented in [REPORT.md](REPORT.md) Section 3.
 
-```bash
-uvicorn app.main:app --port 8000
-```
-Open **[http://localhost:8000](http://localhost:8000)** in your browser.
-* **Live Demo Tab:** Test inbound customer messages. Pre-selected chips replay committed golden-set items with zero API keys. Live inference through the dual-path orchestrator is available when `GEMINI_API_KEY` is configured in `.env`.
-* **Results Dashboard Tab:** Explore headline benchmark cards, agreement kappa charts, and a filterable dataset browser across all 200 golden-set predictions.
+</details>
 
----
+<details>
+<summary>What I chose not to build</summary>
 
-## Headline Results Summary
+- Wireless support (filtered upstream due to class imbalance).
+- Multi-turn dialogue state (single inbound message to single routing/draft decision).
+- Model fine-tuning (in-context retrieval over baked-in URLs and plans).
+- Custom vector engine (off-the-shelf nearest neighbors).
+- Secondary style metrics beyond groundedness, actionability, and brand voice.
 
-| Benchmark Metric | Baseline 1 (Trivial) | Baseline 2 (TF-IDF + LogReg) | Phase 4 Agent (Dual-Path) | Target Bar | Result |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Stratum A Intent Accuracy** | 48.3% | 47.5% | **77.5%** | > 48.3% | **PASSED** |
-| **Stratum A Macro-F1** | 0.466 | 0.433 | **0.710** | > 0.466 | **PASSED** |
-| **Stratum A Escalation Precision** | 0.225 | 0.706 | **0.950** | > 0.700 | **PASSED** |
-| **Stratum A Escalation Recall** | 1.000 | 0.444 | **0.704** | > 0.850 | Under (FN=8) |
-| **Full Blended Intent Accuracy** | 58.0% | 52.5% | **78.0%** | - | - |
-| **Full Blended Escalation Precision** | 0.405 | 0.768 | **0.928** | - | - |
-| **Full Blended Escalation Recall** | 1.000 | 0.531 | **0.790** | - | - |
+</details>
 
-### Reply-Quality Benchmarks ($N=176$ Golden Non-Other Items)
-* **Groundedness:** Mean **2.82** / 4.00 (Std 0.78, Median 3.0) - 79.5% scored $\ge 3$. Contextualized by calibration $\kappa_w = 0.252$.
-* **Actionability:** Mean **2.93** / 4.00 (Std 0.87, Median 3.0) - 69.3% scored $\ge 3$. Contextualized by calibration $\kappa_w = 0.637$.
-* **Brand Appropriateness:** Mean **2.44** / 4.00 (Std 0.61, Median 2.0) - 39.8% scored $\ge 3$ (59.1% concentrated at Score 2 due to conversational verbosity). Contextualized by calibration $\kappa_w = 0.273$.
+<details>
+<summary>Deploying your own copy</summary>
 
-*For deep dives into cost-asymmetry analysis, failure modes, and what is misleading about these numbers, read [REPORT.md](REPORT.md).*
+See [docs/DEPLOY.md](docs/DEPLOY.md) for Streamlit Community Cloud setup instructions.
 
----
+</details>
 
-## Full Pipeline Reproduction From Raw Data (Slow Cold Path)
+## Credits and license
 
-If you wish to re-run the entire data ingestion, thread reconstruction, and live model API calls from scratch:
+- **Dataset:** Customer Support on Twitter (Kaggle, thoughtvector) - follows the Kaggle dataset's own license.
+- **Models & Libraries:** `sentence-transformers/all-MiniLM-L6-v2` (via `fastembed`), Google GenAI SDK, Groq SDK, Streamlit, scikit-learn, pandas.
+- **AI assistants used:** Google Antigravity coding assistant for scaffolding and test execution, with manual audits documented in [REPORT.md](REPORT.md).
+- **Code license:** MIT ([LICENSE](LICENSE)).
 
-1. **Place Raw Data:**  
-   Download `twcs.csv` from Kaggle (`thoughtvector/customer-support-on-twitter`) and place it at:
-   ```
-   data/raw/twcs.csv
-   ```
-
-2. **Configure API Keys:**  
-   Copy `.env.example` to `.env` and add your keys:
-   ```bash
-   cp .env.example .env
-   # Add GEMINI_API_KEY=... and GROQ_API_KEYS=key1,key2,...
-   ```
-
-3. **Execute Full Pipeline:**
-   ```bash
-   # Phase 0: Ingest raw data, clean tweets, reconstruct threads, run brand check
-   make phase0
-
-   # Phase 3: Train weak-supervision baseline from candidate pool
-   python -m src.baseline_simple
-
-   # Phase 4 & 5: Clear caches to force live API calls (WARNING: consumes live rate limits)
-   # rm data/cache/llm_cache.json data/cache/judge_cache.json
-   python -m src.eval_agent
-   python -m src.run_full_judge_eval
-   ```
-
----
-
-
----
-
-## Deploy
-
-SupportLens includes a containerized deployment setup using Docker:
-
-### Containerized Deployment
-
-1. Build the Docker image:
-   `ash
-   docker build -t supportlens .
-   `
-
-2. Run the container:
-   `ash
-   docker run -p 8000:8000 supportlens
-   `
-   The container defaults to DEMO_MODE=cached and starts without requiring .env, external dataset downloads, or live API keys.
-
-3. To enable live Gemini inference, pass your API key and set the mode:
-   `ash
-   docker run -p 8000:8000 -e DEMO_MODE=live -e GEMINI_API_KEY=your_key_here supportlens
-   `
-
-### Live Demo URL
-
-* Live Demo URL: https://supportlens-demo.onrender.com (Placeholder)
-* Note on Free Hosts: Free hosting providers (such as Render or Hugging Face Spaces) automatically sleep containers when idle. If the app is cold, the initial page load may take 30 to 50 seconds while the container spins up.
-
-## Repository Structure
-
-```
-supportlens/
-├── README.md               - Project overview and turnkey reproduction guide
-├── REPORT.md               - Comprehensive Phase 6 evaluation report
-├── DECISIONS.md            - 27 chronological architectural and methodology decisions
-├── FAILURES.md             - Hypothesized vs. observed failure modes
-├── LABELING_GUIDE.md       - 8-class taxonomy and severity override rules (frozen v1.2)
-├── Makefile                - Reproduction and pipeline shortcuts
-├── requirements.txt        - Pinned Python dependencies
-├── data/
-│   ├── raw/                - data/raw/twcs.csv (gitignored; not required for evaluation)
-│   ├── processed/          - Cleaned thread corpus, baseline & agent results
-│   ├── golden/             - 200 hand-labeled golden set + calibration samples
-│   └── cache/              - Committed llm_cache.json & judge_cache.json (Decision 8)
-├── rubric/
-│   └── judge_rubric.md     - 4-point pointwise rubric for Groundedness, Actionability, Brand
-├── src/
-│   ├── agent_orchestrator.py - Decoupled Dual-Path orchestrator (Path A + Path B boolean OR)
-│   ├── agent_path_a.py       - Intent classifier + retrieval grounding prompt
-│   ├── agent_path_b.py       - Independent zero-gated severity override extractor
-│   ├── baseline_trivial.py   - Baseline 1: Priority keyword floor + always-escalate
-│   ├── baseline_simple.py    - Baseline 2: Weakly supervised TF-IDF + Logistic Regression
-│   ├── baseline_report.py    - Phase 3 comparative report generator
-│   ├── eval_agent.py         - Phase 4 agent evaluation on golden dataset
-│   ├── eval_agreement.py     - Phase 5 human-judge calibration & weighted kappa metrics
-│   ├── judge.py              - Groq LLM-as-judge scoring pipeline
-│   ├── llm_client.py         - Unified client with SHA256 disk caching
-│   ├── retrieval.py          - TF-IDF brand reply retriever
-│   └── run_full_judge_eval.py - Phase 5 Part D full 176-item judge benchmark
-└── tests/
-    └── test_pipeline.py    - 47 pytest assertions verifying pipeline and dataset integrity
-```
+Built on public @VerizonSupport tweets from 2017 (Kaggle dataset). Not affiliated with Verizon. Replies are research output, not real support.

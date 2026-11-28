@@ -22,6 +22,12 @@ phase0: ingest clean-data threads brand-check
 test:
 	pytest tests/ -v
 
+demo:
+	streamlit run demo/app.py
+
+readme:
+	$(PYTHON) scripts/sync_readme.py
+
 reproduce-baselines:
 	$(PYTHON) -m src.baseline_report
 

@@ -1,0 +1,395 @@
+{
+  "stratum_a": {
+    "baseline_trivial": {
+      "n": 120,
+      "intent_accuracy": 48.3,
+      "intent_accuracy_ci": [
+        39.6,
+        57.2
+      ],
+      "macro_f1": 0.466,
+      "macro_f1_ci": [
+        0.351,
+        0.552
+      ],
+      "escalation_precision": 22.5,
+      "escalation_precision_ci": [
+        15.9,
+        30.8
+      ],
+      "escalation_recall": 100.0,
+      "escalation_recall_ci": [
+        87.5,
+        100.0
+      ],
+      "escalation_f1": 0.367,
+      "per_intent": {
+        "account_access": {
+          "f1": 0.615,
+          "support": 8
+        },
+        "appointment_installation": {
+          "f1": 0.25,
+          "support": 1
+        },
+        "billing_dispute": {
+          "f1": 0.56,
+          "support": 13
+        },
+        "tv_content_access": {
+          "f1": 0.545,
+          "support": 22
+        },
+        "connectivity_issue": {
+          "f1": 0.59,
+          "support": 34
+        },
+        "praise_thanks": {
+          "f1": 0.308,
+          "support": 9
+        },
+        "complaint_no_request": {
+          "f1": 0.552,
+          "support": 19
+        },
+        "other": {
+          "f1": 0.31,
+          "support": 14
+        }
+      }
+    },
+    "baseline_simple": {
+      "n": 120,
+      "intent_accuracy": 47.5,
+      "intent_accuracy_ci": [
+        38.8,
+        56.4
+      ],
+      "macro_f1": 0.433,
+      "macro_f1_ci": [
+        0.33,
+        0.523
+      ],
+      "escalation_precision": 70.6,
+      "escalation_precision_ci": [
+        46.9,
+        86.7
+      ],
+      "escalation_recall": 44.4,
+      "escalation_recall_ci": [
+        27.6,
+        62.7
+      ],
+      "escalation_f1": 0.545,
+      "per_intent": {
+        "account_access": {
+          "f1": 0.545,
+          "support": 8
+        },
+        "appointment_installation": {
+          "f1": 0.286,
+          "support": 1
+        },
+        "billing_dispute": {
+          "f1": 0.286,
+          "support": 13
+        },
+        "tv_content_access": {
+          "f1": 0.703,
+          "support": 22
+        },
+        "connectivity_issue": {
+          "f1": 0.561,
+          "support": 34
+        },
+        "praise_thanks": {
+          "f1": 0.167,
+          "support": 9
+        },
+        "complaint_no_request": {
+          "f1": 0.588,
+          "support": 19
+        },
+        "other": {
+          "f1": 0.328,
+          "support": 14
+        }
+      }
+    },
+    "agent": {
+      "n": 120,
+      "intent_accuracy": 77.5,
+      "intent_accuracy_ci": [
+        69.2,
+        84.1
+      ],
+      "macro_f1": 0.71,
+      "macro_f1_ci": [
+        0.568,
+        0.804
+      ],
+      "escalation_precision": 95.0,
+      "escalation_precision_ci": [
+        76.4,
+        99.1
+      ],
+      "escalation_recall": 70.4,
+      "escalation_recall_ci": [
+        51.5,
+        84.1
+      ],
+      "escalation_f1": 0.809,
+      "per_intent": {
+        "account_access": {
+          "f1": 0.8,
+          "support": 8
+        },
+        "appointment_installation": {
+          "f1": 0.667,
+          "support": 1
+        },
+        "billing_dispute": {
+          "f1": 0.727,
+          "support": 13
+        },
+        "tv_content_access": {
+          "f1": 0.909,
+          "support": 22
+        },
+        "connectivity_issue": {
+          "f1": 0.879,
+          "support": 34
+        },
+        "praise_thanks": {
+          "f1": 0.308,
+          "support": 9
+        },
+        "complaint_no_request": {
+          "f1": 0.727,
+          "support": 19
+        },
+        "other": {
+          "f1": 0.667,
+          "support": 14
+        }
+      }
+    }
+  },
+  "blended": {
+    "baseline_trivial": {
+      "n": 200,
+      "intent_accuracy": 58.0,
+      "intent_accuracy_ci": [
+        51.1,
+        64.6
+      ],
+      "macro_f1": 0.558,
+      "macro_f1_ci": [
+        0.475,
+        0.623
+      ],
+      "escalation_precision": 40.5,
+      "escalation_precision_ci": [
+        33.9,
+        47.4
+      ],
+      "escalation_recall": 100.0,
+      "escalation_recall_ci": [
+        95.5,
+        100.0
+      ],
+      "escalation_f1": 0.577,
+      "per_intent": {
+        "account_access": {
+          "f1": 0.744,
+          "support": 20
+        },
+        "appointment_installation": {
+          "f1": 0.7,
+          "support": 16
+        },
+        "billing_dispute": {
+          "f1": 0.7,
+          "support": 31
+        },
+        "tv_content_access": {
+          "f1": 0.667,
+          "support": 33
+        },
+        "connectivity_issue": {
+          "f1": 0.593,
+          "support": 52
+        },
+        "praise_thanks": {
+          "f1": 0.235,
+          "support": 13
+        },
+        "complaint_no_request": {
+          "f1": 0.533,
+          "support": 20
+        },
+        "other": {
+          "f1": 0.29,
+          "support": 15
+        }
+      }
+    },
+    "baseline_simple": {
+      "n": 200,
+      "intent_accuracy": 52.5,
+      "intent_accuracy_ci": [
+        45.6,
+        59.3
+      ],
+      "macro_f1": 0.509,
+      "macro_f1_ci": [
+        0.434,
+        0.566
+      ],
+      "escalation_precision": 76.8,
+      "escalation_precision_ci": [
+        64.2,
+        85.9
+      ],
+      "escalation_recall": 53.1,
+      "escalation_recall_ci": [
+        42.3,
+        63.6
+      ],
+      "escalation_f1": 0.628,
+      "per_intent": {
+        "account_access": {
+          "f1": 0.722,
+          "support": 20
+        },
+        "appointment_installation": {
+          "f1": 0.649,
+          "support": 16
+        },
+        "billing_dispute": {
+          "f1": 0.48,
+          "support": 31
+        },
+        "tv_content_access": {
+          "f1": 0.724,
+          "support": 33
+        },
+        "connectivity_issue": {
+          "f1": 0.588,
+          "support": 52
+        },
+        "praise_thanks": {
+          "f1": 0.105,
+          "support": 13
+        },
+        "complaint_no_request": {
+          "f1": 0.513,
+          "support": 20
+        },
+        "other": {
+          "f1": 0.289,
+          "support": 15
+        }
+      }
+    },
+    "agent": {
+      "n": 200,
+      "intent_accuracy": 78.0,
+      "intent_accuracy_ci": [
+        71.8,
+        83.2
+      ],
+      "macro_f1": 0.732,
+      "macro_f1_ci": [
+        0.656,
+        0.797
+      ],
+      "escalation_precision": 92.8,
+      "escalation_precision_ci": [
+        84.1,
+        96.9
+      ],
+      "escalation_recall": 79.0,
+      "escalation_recall_ci": [
+        68.9,
+        86.5
+      ],
+      "escalation_f1": 0.853,
+      "per_intent": {
+        "account_access": {
+          "f1": 0.811,
+          "support": 20
+        },
+        "appointment_installation": {
+          "f1": 0.786,
+          "support": 16
+        },
+        "billing_dispute": {
+          "f1": 0.814,
+          "support": 31
+        },
+        "tv_content_access": {
+          "f1": 0.896,
+          "support": 33
+        },
+        "connectivity_issue": {
+          "f1": 0.863,
+          "support": 52
+        },
+        "praise_thanks": {
+          "f1": 0.421,
+          "support": 13
+        },
+        "complaint_no_request": {
+          "f1": 0.653,
+          "support": 20
+        },
+        "other": {
+          "f1": 0.615,
+          "support": 15
+        }
+      }
+    }
+  },
+  "judge": {
+    "groundedness": {
+      "n": 176,
+      "mean": 2.82,
+      "std": 0.78,
+      "median": 3.0,
+      "ge3_pct": 79.5,
+      "eq4_pct": 12.5,
+      "kappa_w": 0.252,
+      "exact_pct": 40.0,
+      "within1_pct": 88.3,
+      "trusted": false,
+      "trust_reason": "Fair agreement only (kappa_w=0.252) on the 60-item stress-test calibration set; treat as directional."
+    },
+    "actionability": {
+      "n": 176,
+      "mean": 2.93,
+      "std": 0.87,
+      "median": 3.0,
+      "ge3_pct": 69.3,
+      "eq4_pct": 29.0,
+      "kappa_w": 0.637,
+      "exact_pct": 63.3,
+      "within1_pct": 93.3,
+      "trusted": true,
+      "trust_reason": "Substantial agreement with human raters."
+    },
+    "brand": {
+      "n": 176,
+      "mean": 2.44,
+      "std": 0.61,
+      "median": 2.0,
+      "ge3_pct": 39.8,
+      "eq4_pct": 5.1,
+      "kappa_w": 0.273,
+      "exact_pct": 36.7,
+      "within1_pct": 85.0,
+      "trusted": false,
+      "trust_reason": "Fair agreement only (kappa_w=0.273) on the 60-item stress-test calibration set; treat as directional."
+    }
+  }
+}

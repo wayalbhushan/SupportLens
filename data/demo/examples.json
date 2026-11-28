@@ -1,0 +1,65 @@
+[
+  {
+    "label": "Account or login problem",
+    "tweet_id": "2515369",
+    "text": "@VerizonSupport I have been waiting for a call back for 3 hours.  Every time I call its an hour, but the call never comes - can get a temporary password to log in online because the number you have is wrong... HELP! Terrible service... very disappointed.",
+    "true_intent": "account_access",
+    "is_wrong_case": false
+  },
+  {
+    "label": "Technician or installation",
+    "tweet_id": "2257287",
+    "text": "@VerizonSupport Not the best first experience with phone support. Have been trying to change an installation date and deal with a billing error for over 35 minutes.",
+    "true_intent": "appointment_installation",
+    "is_wrong_case": false
+  },
+  {
+    "label": "Billing problem",
+    "tweet_id": "1852208",
+    "text": ".@115722 I just had a supervisor hang up on me for asking to not get double charged 4 NBALP. Time to cancel cable. @247 ?",
+    "true_intent": "billing_dispute",
+    "is_wrong_case": false
+  },
+  {
+    "label": "TV or channel problem",
+    "tweet_id": "1017892",
+    "text": "@VerizonSupport I'm trying to watch AMC HD but it freezes constantly an gets all pixelated. AMC HD is the only channel its been happening to",
+    "true_intent": "tv_content_access",
+    "is_wrong_case": false
+  },
+  {
+    "label": "Internet or Wi-Fi problem",
+    "tweet_id": "1572725",
+    "text": "@115722 I pay for gigabit speeds. This is unacceptable #NetNeutrality https://t.co/T6o9zQMdt5",
+    "true_intent": "connectivity_issue",
+    "is_wrong_case": false
+  },
+  {
+    "label": "Praise or thanks",
+    "tweet_id": "2231592",
+    "text": "@115725 @VerizonSupport just got off the phone with Mary Pat and she was so sweet and helpful! 😇",
+    "true_intent": "praise_thanks",
+    "is_wrong_case": false
+  },
+  {
+    "label": "Complaint (no specific request)",
+    "tweet_id": "285354",
+    "text": "Anyone know what's going on with @115725 ? Trying to call customer service but says out of hours. 10am on Friday! You all took day off?",
+    "true_intent": "complaint_no_request",
+    "is_wrong_case": false
+  },
+  {
+    "label": "Out of scope / other",
+    "tweet_id": "1226975",
+    "text": "@115722 I replaced my fiber-optic battery &amp; cannot find where to recycle the old one.  \"https://t.co/ksSbQHr1Wf\" didn't offer any info",
+    "true_intent": "other",
+    "is_wrong_case": false
+  },
+  {
+    "label": "A case the agent gets wrong",
+    "tweet_id": "2962200",
+    "text": "@VerizonSupport Going to Toronto for a few days. Do I need to make any changes to my standard plan if I only text/call on Wifi while I'm there?",
+    "true_intent": "billing_dispute",
+    "is_wrong_case": true
+  }
+]

@@ -10,7 +10,7 @@
 ## 1. Scope & Residual Rules
 
 SupportLens evaluates an AI customer support agent on real-world customer inbound tweets.
-The assignment's governing thesis is:
+The project's governing thesis is:
 > *"Whether you can turn a messy real-world dataset into a working AI system and prove it works. The proof is worth more than the system."*
 
 ### Scope Boundaries

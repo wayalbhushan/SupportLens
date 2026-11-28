@@ -1,0 +1,6 @@
+demo:
+  max_chars: 500
+  live_per_session: 5
+  daily_live_cap: 200
+  embed_model: "sentence-transformers/all-MiniLM-L6-v2"
+  top_k: 5

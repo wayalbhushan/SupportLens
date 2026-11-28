@@ -145,6 +145,7 @@ def run_message(
     text: str,
     mode: str = "replay",
     session_state: Optional[Dict[str, Any]] = None,
+    orchestrator: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """
     Execute a single message through replay or live mode.
@@ -187,9 +188,9 @@ def run_message(
         return _fallback_result(clean_text, notice="Live mode unavailable (missing API key); showing nearest cached example.")
 
     try:
-        from src.agent_orchestrator import SupportLensOrchestrator
-
-        orchestrator = SupportLensOrchestrator()
+        if orchestrator is None:
+            from src.agent_orchestrator import SupportLensOrchestrator
+            orchestrator = SupportLensOrchestrator()
         res = orchestrator.process(clean_text, tweet_id="live")
         state["live_count"] = session_used + 1
         _DAILY_COUNTS[today] = daily_used + 1

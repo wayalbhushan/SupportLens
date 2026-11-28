@@ -219,6 +219,12 @@ def load_embedder(model_name: str = "sentence-transformers/all-MiniLM-L6-v2"):
     return TextEmbedding(model_name=model_name)
 
 
+@st.cache_resource
+def load_orchestrator():
+    from src.agent_orchestrator import SupportLensOrchestrator
+    return SupportLensOrchestrator()
+
+
 def render_footer() -> None:
     st.divider()
     st.caption(

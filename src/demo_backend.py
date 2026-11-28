@@ -24,6 +24,47 @@ PREDICTIONS_PATH = DEMO_DIR / "predictions.parquet"
 
 _DAILY_COUNTS: Dict[str, int] = {}
 _PREDICTIONS_CACHE: Optional[pd.DataFrame] = None
+_ORCHESTRATOR_CACHE: Optional[Any] = None
+
+
+def _get_fast_orchestrator(orchestrator_cls: Any) -> Any:
+    """Create and cache a fast live orchestrator (12s timeout, no disk writes)."""
+    global _ORCHESTRATOR_CACHE
+    if _ORCHESTRATOR_CACHE is not None:
+        return _ORCHESTRATOR_CACHE
+
+    from google import genai
+    from src.agent_path_a import PathAAgent
+    from src.agent_path_b import PathBAgent
+    from src.llm_client import LLMClient
+
+    class _DemoLLMClient(LLMClient):
+        def __init__(self) -> None:
+            self.default_provider = "gemini"
+            self.gemini_key = _get_api_key()
+            self.groq_key = None
+            self.gemini_client = genai.Client(
+                api_key=self.gemini_key,
+                http_options={"timeout": 12000},
+            )
+            self.groq_client = None
+
+        def generate(self, system_prompt, user_prompt, model=None, temperature=0.0, provider=None) -> str:
+            target_model = "gemini-3.5-flash-lite"
+            full_prompt = f"{system_prompt}\n\nUser Input:\n{user_prompt}"
+            resp = self.gemini_client.models.generate_content(
+                model=target_model,
+                contents=full_prompt,
+                config={"temperature": temperature},
+            )
+            return resp.text
+
+    client = _DemoLLMClient()
+    _ORCHESTRATOR_CACHE = orchestrator_cls(
+        path_a=PathAAgent(client=client),
+        path_b=PathBAgent(client=client),
+    )
+    return _ORCHESTRATOR_CACHE
 
 
 def load_demo_config() -> Dict[str, Any]:
@@ -190,7 +231,10 @@ def run_message(
     try:
         if orchestrator is None:
             from src.agent_orchestrator import SupportLensOrchestrator
-            orchestrator = SupportLensOrchestrator()
+            if isinstance(SupportLensOrchestrator, type):
+                orchestrator = _get_fast_orchestrator(SupportLensOrchestrator)
+            else:
+                orchestrator = SupportLensOrchestrator()
         res = orchestrator.process(clean_text, tweet_id="live")
         state["live_count"] = session_used + 1
         _DAILY_COUNTS[today] = daily_used + 1

@@ -2,7 +2,8 @@
 demo/app.py
 -----------
 Streamlit entry point for the SupportLens public evaluation demo.
-Reads only from data/demo/ and REPORT.md / DECISIONS.md at runtime.
+Top-bar layout with horizontal navigation; reads only from data/demo/,
+REPORT.md, and DECISIONS.md at runtime.
 """
 
 import json
@@ -26,64 +27,69 @@ DEMO_DIR = ROOT_DIR / "data" / "demo"
 st.set_page_config(
     page_title="SupportLens - Customer Support Evaluation Demo",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 APP_CSS = """
 <style>
-.block-container {
-    padding-top: 1.75rem;
-    padding-bottom: 2.5rem;
-    max-width: 1180px;
+[data-testid="stSidebar"],
+[data-testid="collapsedControl"] {
+    display: none !important;
 }
-[data-testid="stSidebar"] {
+[data-testid="stAppViewContainer"] {
     background-color: #F8FAFC;
-    border-right: 1px solid #E2E8F0;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] > label {
-    display: none;
-}
-[data-testid="stSidebar"] div[role="radiogroup"] {
-    gap: 4px;
-}
-[data-testid="stSidebar"] div[role="radiogroup"] label {
+[data-testid="stHeader"] {
     background: transparent;
-    padding: 9px 12px;
-    border-radius: 8px;
-    border-left: 3px solid transparent;
-    transition: background-color 120ms ease;
-    width: 100%;
-    margin: 0;
 }
-[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
-    background-color: #EEF2F6;
+.block-container {
+    padding-top: 1.25rem;
+    padding-bottom: 3rem;
+    max-width: 1200px;
 }
-[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
-    background-color: #EDF1FC;
-    border-left: 3px solid #1D3FBB;
-    font-weight: 600;
-}
-[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {
-    display: none;
-}
-[data-testid="stMetric"] {
-    background-color: #FFFFFF;
+.sl-topbar {
+    background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 10px;
-    padding: 14px 16px;
-    font-variant-numeric: tabular-nums;
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(15, 27, 45, 0.04);
+}
+.sl-brand-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 .sl-brand {
     font-size: 1.35rem;
     font-weight: 700;
     color: #0F1B2D;
-    letter-spacing: -0.02em;
-    margin-bottom: 2px;
+    letter-spacing: -0.025em;
 }
 .sl-sub {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     color: #5C6779;
-    margin-bottom: 12px;
+}
+.sl-top-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.sl-meta-chip {
+    background: #F1F5F9;
+    color: #334155;
+    border: 1px solid #E2E8F0;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
 }
 .sl-pill-live {
     display: inline-block;
@@ -94,7 +100,6 @@ APP_CSS = """
     border-radius: 6px;
     font-size: 0.8rem;
     font-weight: 600;
-    margin-bottom: 14px;
 }
 .sl-pill-replay {
     display: inline-block;
@@ -105,30 +110,73 @@ APP_CSS = """
     border-radius: 6px;
     font-size: 0.8rem;
     font-weight: 600;
-    margin-bottom: 14px;
 }
-.sl-nav-label {
-    font-size: 0.75rem;
+.sl-repo-link {
+    font-size: 0.82rem;
     font-weight: 600;
-    color: #64748B;
-    margin: 8px 0 6px 2px;
+    color: #1D3FBB !important;
+    text-decoration: none;
+    border: 1px solid #CBD5E1;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #FFFFFF;
 }
-.sl-sidebar-card {
+.sl-repo-link:hover {
+    background: #EDF1FC;
+    border-color: #1D3FBB;
+}
+div[data-testid="stRadio"] > label {
+    display: none;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 0.8rem;
-    color: #475569;
-    margin-top: 16px;
-    line-height: 1.5;
+    border-radius: 10px;
+    padding: 5px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    box-shadow: 0 1px 2px rgba(15, 27, 45, 0.03);
+    margin-bottom: 10px;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] label {
+    background: transparent;
+    padding: 7px 14px;
+    border-radius: 7px;
+    border-bottom: 2px solid transparent;
+    transition: background-color 120ms ease, color 120ms ease;
+    margin: 0;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] label:hover {
+    background-color: #F1F5F9;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
+    background-color: #EDF1FC;
+    color: #1D3FBB;
+    font-weight: 600;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] label > div:first-child {
+    display: none;
+}
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #FFFFFF;
+    border-color: #E2E8F0 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 1px 3px rgba(15, 27, 45, 0.04);
+}
+[data-testid="stMetric"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 1px 2px rgba(15, 27, 45, 0.03);
 }
 .sl-badge-auto {
     display: inline-block;
     background: #E9F6F0;
     color: #1B7F5C;
     border: 1px solid #A7F3D0;
-    padding: 4px 12px;
+    padding: 5px 12px;
     border-radius: 6px;
     font-size: 0.85rem;
     font-weight: 600;
@@ -138,7 +186,7 @@ APP_CSS = """
     background: #FFF4E8;
     color: #B54708;
     border: 1px solid #FDBA74;
-    padding: 4px 12px;
+    padding: 5px 12px;
     border-radius: 6px;
     font-size: 0.85rem;
     font-weight: 600;
@@ -156,26 +204,37 @@ APP_CSS = """
 .sl-pipe-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
     margin: 12px 0 20px 0;
 }
 .sl-pipe-node {
     background: #FFFFFF;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #E2E8F0;
     border-top: 3px solid #1D3FBB;
-    border-radius: 8px;
-    padding: 12px 14px;
+    border-radius: 10px;
+    padding: 14px 16px;
     font-size: 0.88rem;
     color: #334155;
+    box-shadow: 0 1px 2px rgba(15, 27, 45, 0.03);
+}
+.sl-pipe-step {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #1D3FBB;
+    margin-bottom: 4px;
 }
 .sl-pipe-node strong {
     display: block;
     color: #0F1B2D;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
+    font-size: 0.95rem;
 }
 @media (max-width: 768px) {
     .sl-pipe-grid {
         grid-template-columns: 1fr;
+    }
+    .sl-topbar {
+        padding: 12px 14px;
     }
 }
 </style>
@@ -219,12 +278,6 @@ def load_embedder(model_name: str = "sentence-transformers/all-MiniLM-L6-v2"):
     return TextEmbedding(model_name=model_name)
 
 
-@st.cache_resource
-def load_orchestrator():
-    from src.agent_orchestrator import SupportLensOrchestrator
-    return SupportLensOrchestrator()
-
-
 def render_footer() -> None:
     st.divider()
     st.caption(
@@ -243,37 +296,40 @@ def main() -> None:
 
     n_total = len(pred_df)
     n_stratum_a = int((pred_df["stratum"] == "A").sum())
+    status_pill = (
+        '<span class="sl-pill-live">Live mode on</span>'
+        if live_ready
+        else '<span class="sl-pill-replay">Live mode off: replay only</span>'
+    )
 
-    with st.sidebar:
-        st.markdown('<div class="sl-brand">SupportLens</div>', unsafe_allow_html=True)
-        st.markdown('<div class="sl-sub">Evaluation-first support triage</div>', unsafe_allow_html=True)
-        if live_ready:
-            st.markdown('<span class="sl-pill-live">Live mode on</span>', unsafe_allow_html=True)
-        else:
-            st.markdown('<span class="sl-pill-replay">Live mode off: replay only</span>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="sl-topbar">'
+        f'  <div class="sl-brand-wrap">'
+        f'    <span class="sl-brand">SupportLens</span>'
+        f'    <span class="sl-sub">Evaluation-first customer support triage</span>'
+        f'  </div>'
+        f'  <div class="sl-top-meta">'
+        f'    <span class="sl-meta-chip">{n_total} golden tweets ({n_stratum_a} Stratum A)</span>'
+        f'    {status_pill}'
+        f'    <a class="sl-repo-link" href="https://github.com/wayalbhushan/SupportLens" target="_blank" rel="noopener">Source</a>'
+        f'  </div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
-        st.markdown('<div class="sl-nav-label">Workspace</div>', unsafe_allow_html=True)
-        page = st.radio(
-            "Navigate",
-            [
-                "Try it",
-                "Results",
-                "Trade-off",
-                "Explorer",
-                "Judge check",
-                "How it works",
-            ],
-            label_visibility="collapsed",
-        )
-
-        st.markdown(
-            f'<div class="sl-sidebar-card">'
-            f'<strong>Evaluation set:</strong> {n_total} golden tweets<br>'
-            f'<strong>Headline split:</strong> {n_stratum_a} Stratum A<br>'
-            f'<strong>Domain:</strong> FiOS / Home wireline'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+    page = st.radio(
+        "Navigation",
+        [
+            "Try it",
+            "Results",
+            "Trade-off",
+            "Explorer",
+            "Judge check",
+            "How it works",
+        ],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
 
     if page == "Try it":
         render_try_it(examples, live_ready)

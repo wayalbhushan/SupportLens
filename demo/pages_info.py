@@ -238,10 +238,10 @@ def render_how_it_works() -> None:
     st.title("How it works")
     st.markdown(
         '<div class="sl-pipe-grid">'
-        '<div class="sl-pipe-node"><strong>1. Customer message</strong>Inbound Verizon FiOS support tweet enters both paths simultaneously.</div>'
-        '<div class="sl-pipe-node"><strong>2. Path A (Intent + Reply)</strong>Retrieves top 5 historical replies, classifies intent, and drafts a grounded reply.</div>'
-        '<div class="sl-pipe-node"><strong>3. Path B (Severity check)</strong>Screens raw text independently for hazards, medical, 48h+ outage, legal, or business stoppage.</div>'
-        '<div class="sl-pipe-node"><strong>4. Deterministic routing</strong>Escalate if severity trigger exists or intent requires a human queue; otherwise auto-handle.</div>'
+        '<div class="sl-pipe-node"><div class="sl-pipe-step">STEP 01</div><strong>Customer message</strong>Inbound Verizon FiOS support tweet enters both analysis paths simultaneously.</div>'
+        '<div class="sl-pipe-node"><div class="sl-pipe-step">STEP 02</div><strong>Path A: Intent + reply</strong>Retrieves top 5 historical replies, classifies intent, and drafts a grounded reply.</div>'
+        '<div class="sl-pipe-node"><div class="sl-pipe-step">STEP 03</div><strong>Path B: Severity check</strong>Screens raw text independently for hazards, medical, 48h+ outage, legal, or business stoppage.</div>'
+        '<div class="sl-pipe-node"><div class="sl-pipe-step">STEP 04</div><strong>Deterministic routing</strong>Escalate if severity trigger exists or intent requires a human queue; otherwise auto-handle.</div>'
         '</div>',
         unsafe_allow_html=True,
     )

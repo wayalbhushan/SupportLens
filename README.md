@@ -2,13 +2,11 @@
 
 An AI customer-support triage and reply-drafting agent for `@VerizonSupport` evaluated against a hand-labeled test set, two baselines, and a human-checked judge.
 
-[![Live Demo](https://img.shields.io/badge/demo-live-blue)](LIVE_DEMO_URL)
+[![Live Demo](https://img.shields.io/badge/demo-live-blue)](https://supportlens-4vzrcjh9bgbw8vjkyvmbtx.streamlit.app/)
 [![CI](https://github.com/wayalbhushan/SupportLens/actions/workflows/ci.yml/badge.svg)](https://github.com/wayalbhushan/SupportLens/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-<!-- DEMO_VIDEO: paste the GitHub video link or GIF here -->
-
-Try it live: [LIVE_DEMO_URL](LIVE_DEMO_URL) (free hosting; first load after idle can take about a minute).
+Try it live: [https://supportlens-4vzrcjh9bgbw8vjkyvmbtx.streamlit.app/](https://supportlens-4vzrcjh9bgbw8vjkyvmbtx.streamlit.app/) (free hosting; first load after idle can take about a minute).
 
 ## What it does
 
